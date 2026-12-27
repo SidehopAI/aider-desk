@@ -792,7 +792,7 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'gemini',
         apiKey: '',
         useSearchGrounding: false,
-        includeThoughts: false,
+        includeThoughts: true,
         thinkingBudget: 0,
         customBaseUrl: '',
         voice: {
@@ -809,7 +809,7 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         project: '',
         location: '',
         googleCloudCredentialsJson: '',
-        includeThoughts: false,
+        includeThoughts: true,
         thinkingBudget: 0,
       } satisfies VertexAiProvider;
       break;

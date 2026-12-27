@@ -518,6 +518,8 @@
     "apiKey": "API Key",
     "customBaseUrl": "Custom Base URL",
     "thinkingBudget": "Thinking budget (tokens)",
+    "thinkingBudgetDefault": "Model default",
+    "thinkingBudgetTooltip": "Maximum tokens for thinking. Set to 0 to use the model's default behavior.",
     "includeThoughts": "Include thoughts",
     "includeThoughtsTooltip": "When enabled, the model's internal thought process will be included in the conversation.",
     "useSearchGrounding": "Use Search grounding",

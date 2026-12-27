@@ -518,6 +518,8 @@
     "apiKey": "Chiave API",
     "customBaseUrl": "URL base personalizzato",
     "thinkingBudget": "Budget di ragionamento (token)",
+    "thinkingBudgetDefault": "Predefinito del modello",
+    "thinkingBudgetTooltip": "Numero massimo di token per il ragionamento. Imposta a 0 per usare il comportamento predefinito del modello.",
     "includeThoughts": "Includi pensieri",
     "includeThoughtsTooltip": "Se abilitato, il processo di pensiero interno del modello verrà incluso nella conversazione.",
     "useSearchGrounding": "Usa ancoraggio alla ricerca",

@@ -191,16 +191,17 @@ export const getVertexAiProviderOptions = (llmProvider: LlmProvider, model: Mode
     const providerOverrides = model.providerOverrides as Partial<VertexAiProvider> | undefined;
 
     // Use model-specific overrides, falling back to provider defaults
-    const includeThoughts = providerOverrides?.includeThoughts ?? llmProvider.includeThoughts;
+    const includeThoughts = providerOverrides?.includeThoughts ?? llmProvider.includeThoughts ?? true;
     const thinkingBudget = providerOverrides?.thinkingBudget ?? llmProvider.thinkingBudget;
 
     // When the top-level reasoning parameter is set (not undefined or 'provider-default'),
     // omit thinkingBudget from thinkingConfig so the AI SDK's portable reasoning takes effect.
-    // Keep includeThoughts if set so reasoning output is still returned.
+    // Keep includeThoughts if set (and reasoning is not 'none') so reasoning output is still returned.
     if (reasoning && reasoning !== 'provider-default') {
+      const shouldIncludeThoughts = includeThoughts && reasoning !== 'none';
       return {
         vertex: {
-          ...(includeThoughts && {
+          ...(shouldIncludeThoughts && {
             thinkingConfig: {
               includeThoughts: true,
             },
@@ -209,14 +210,17 @@ export const getVertexAiProviderOptions = (llmProvider: LlmProvider, model: Mode
       };
     }
 
+    const hasThinkingBudget = thinkingBudget !== undefined && thinkingBudget > 0;
+    if (!includeThoughts && !hasThinkingBudget) {
+      return undefined;
+    }
+
     return {
       vertex: {
-        ...((includeThoughts || thinkingBudget) && {
-          thinkingConfig: {
-            includeThoughts: includeThoughts && (thinkingBudget ?? 0) > 0,
-            thinkingBudget,
-          },
-        }),
+        thinkingConfig: {
+          ...(includeThoughts && { includeThoughts: true }),
+          ...(hasThinkingBudget && { thinkingBudget }),
+        },
       },
     };
   }

@@ -21,6 +21,7 @@
 - improved extension discovery to be manifest-first, avoiding git operations and TypeScript parsing during startup by preloading official and community manifests over HTTP with Git-based scanning kept as an on-demand fallback
 - added lazy README loading in the extensions details dialog with manifest-relative link and image resolution
 - added a deterministic generator with CI drift check for `packages/extensions/extensions.json` and documented the manifest format and community repository setup
+- updated Gemini and Vertex AI providers to include thoughts by default and treat a thinking budget of 0 as the model default instead of sending 0 to the API
 
 ## [0.97.0]
 

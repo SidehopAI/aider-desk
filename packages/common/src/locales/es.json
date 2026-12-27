@@ -518,6 +518,8 @@
     "apiKey": "Clave de API",
     "customBaseUrl": "URL base personalizada",
     "thinkingBudget": "Presupuesto de razonamiento (tokens)",
+    "thinkingBudgetDefault": "Predeterminado del modelo",
+    "thinkingBudgetTooltip": "Máximo de tokens para razonar. Establece 0 para usar el comportamiento predeterminado del modelo.",
     "includeThoughts": "Incluir razonamiento",
     "includeThoughtsTooltip": "Si está activado, el proceso de razonamiento interno del modelo se incluye en la conversación.",
     "useSearchGrounding": "Usar búsqueda como respaldo",
