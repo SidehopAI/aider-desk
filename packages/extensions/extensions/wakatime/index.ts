@@ -26,7 +26,7 @@ export default class WakaTimeExtension implements Extension {
     version: '1.1.0',
     description: 'Tracks coding activity by sending heartbeats to WakaTime',
     author: 'wladimiiir',
-    iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wakatime.png',
+    iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wakatime/icon.png',
     capabilities: ['tracking'],
   };
 

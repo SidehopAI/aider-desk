@@ -107,22 +107,6 @@
       "installCount": 86
     },
     {
-      "id": "chunkhound-on-semantic-search-tool",
-      "name": "ChunkHound Semantic Search Override",
-      "description": "Utilizes onToolCalled to override power---semantic_search tool with ChunkHound semantic search",
-      "version": "1.7.0",
-      "author": "wladimiiir",
-      "type": "folder",
-      "folder": "chunkhound-on-semantic-search-tool",
-      "hasDependencies": false,
-      "capabilities": [
-        "search"
-      ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/chunkhound-on-semantic-search-tool/icon.png",
-      "readme": "chunkhound-on-semantic-search-tool/README.md",
-      "installCount": 23
-    },
-    {
       "id": "chunkhound-search",
       "name": "ChunkHound Search",
       "description": "Replaces power semantic_search tool with ChunkHound for semantic code search",
@@ -317,6 +301,7 @@
         "context"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/external-rules/icon.png",
+      "readme": "external-rules/README.md",
       "installCount": 42
     },
     {
@@ -332,6 +317,7 @@
         "context"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/external-skills/icon.png",
+      "readme": "external-skills/README.md",
       "installCount": 137
     },
     {
@@ -354,20 +340,6 @@
       ],
       "readme": "fff/README.md",
       "installCount": 85
-    },
-    {
-      "id": "generate-tests",
-      "name": "Generate Tests",
-      "description": "Adds a /generate-tests command that generates unit tests for a specified file",
-      "version": "1.0.0",
-      "author": "wladimiiir",
-      "type": "single",
-      "file": "generate-tests.ts",
-      "capabilities": [
-        "commands"
-      ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/generate-tests.png",
-      "installCount": 44
     },
     {
       "id": "git-log",
@@ -453,6 +425,7 @@
         "macos",
         "windows"
       ],
+      "readme": "learn/README.md",
       "installCount": 185
     },
     {
@@ -576,28 +549,15 @@
       "description": "Prompts for confirmation before running potentially dangerous bash commands (rm -rf, sudo, chmod/chown 777)",
       "version": "1.1.0",
       "author": "wladimiiir",
-      "type": "single",
-      "file": "permission-gate.ts",
+      "type": "folder",
+      "folder": "permission-gate",
+      "hasDependencies": false,
       "capabilities": [
         "security"
       ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/permission-gate.png",
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/permission-gate/icon.png",
+      "readme": "permission-gate/README.md",
       "installCount": 65
-    },
-    {
-      "id": "pirate",
-      "name": "pirate-agent",
-      "description": "Adds a Pirate agent that speaks like a swashbuckling sea dog",
-      "version": "1.0.0",
-      "author": "wladimiiir",
-      "type": "single",
-      "file": "pirate.ts",
-      "capabilities": [
-        "agents",
-        "example"
-      ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/pirate.png",
-      "installCount": 0
     },
     {
       "id": "plan-mode",
@@ -605,12 +565,14 @@
       "description": "Adds a Plan mode that enforces planning and analysis before making code changes",
       "version": "1.1.0",
       "author": "wladimiiir",
-      "type": "single",
-      "file": "plan-mode.ts",
+      "type": "folder",
+      "folder": "plan-mode",
+      "hasDependencies": false,
       "capabilities": [
         "modes"
       ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode.png",
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
+      "readme": "plan-mode/README.md",
       "installCount": 276
     },
     {
@@ -786,6 +748,7 @@
         "linux",
         "macos"
       ],
+      "readme": "sandbox/README.md",
       "installCount": 29
     },
     {
@@ -870,6 +833,7 @@
         "notifications"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/sound-notification/icon.png",
+      "readme": "sound-notification/README.md",
       "installCount": 62
     },
     {
@@ -911,20 +875,6 @@
       "installCount": 67
     },
     {
-      "id": "theme",
-      "name": "Theme",
-      "description": "Adds a /theme command to switch AiderDesk themes",
-      "version": "1.1.0",
-      "author": "wladimiiir",
-      "type": "single",
-      "file": "theme.ts",
-      "capabilities": [
-        "commands"
-      ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/theme.png",
-      "installCount": 0
-    },
-    {
       "id": "tps-counter",
       "name": "TPS Counter",
       "description": "Displays real-time and completed-response tokens per second",
@@ -937,6 +887,7 @@
         "metrics"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
+      "readme": "tps-counter/README.md",
       "installCount": 239
     },
     {
@@ -963,13 +914,15 @@
       "description": "Demonstrates all available UI component placement locations in AiderDesk for extension development",
       "version": "1.5.0",
       "author": "wladimiiir",
-      "type": "single",
-      "file": "ui-placement-demo.ts",
+      "type": "folder",
+      "folder": "ui-placement-demo",
+      "hasDependencies": false,
       "capabilities": [
         "ui",
         "example"
       ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ui-placement-demo.png",
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ui-placement-demo/icon.png",
+      "readme": "ui-placement-demo/README.md",
       "installCount": 37
     },
     {
@@ -978,12 +931,14 @@
       "description": "Automatically increases reasoning effort when prompts contain thinking-related trigger phrases",
       "version": "1.1.0",
       "author": "wladimiiir",
-      "type": "single",
-      "file": "ultrathink.ts",
+      "type": "folder",
+      "folder": "ultrathink",
+      "hasDependencies": false,
       "capabilities": [
         "optimization"
       ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ultrathink.png",
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ultrathink/icon.png",
+      "readme": "ultrathink/README.md",
       "installCount": 89
     },
     {
@@ -1009,12 +964,14 @@
       "description": "Tracks coding activity by sending heartbeats to WakaTime",
       "version": "1.1.0",
       "author": "wladimiiir",
-      "type": "single",
-      "file": "wakatime.ts",
+      "type": "folder",
+      "folder": "wakatime",
+      "hasDependencies": false,
       "capabilities": [
         "tracking"
       ],
-      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wakatime.png",
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wakatime/icon.png",
+      "readme": "wakatime/README.md",
       "installCount": 23
     },
     {
