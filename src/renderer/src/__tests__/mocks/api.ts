@@ -36,6 +36,7 @@ import {
   ExtensionUIComponent,
   OpenDialogResult,
   SystemLogsResponse,
+  TerminalSession,
   AiderConnectorStatus,
 } from '@common/types';
 
@@ -275,6 +276,7 @@ export const createMockApi = (overrides: Partial<ApplicationAPI> = {}): MockedOb
     resizeTerminal: vi.fn((): Promise<boolean> => Promise.resolve(true)),
     closeTerminal: vi.fn((): Promise<boolean> => Promise.resolve(true)),
     getTerminalForTask: vi.fn((): Promise<string | null> => Promise.resolve(null)),
+    getTerminalsForProject: vi.fn((): Promise<TerminalSession[]> => Promise.resolve([])),
     getTerminalBuffer: vi.fn((): Promise<{ exists: boolean; data: string }> => Promise.resolve({ exists: false, data: '' })),
     getAllTerminalsForTask: vi.fn((): Promise<Array<{ id: string; taskId: string; baseDir: string; cols: number; rows: number }>> => Promise.resolve([])),
 

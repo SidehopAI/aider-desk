@@ -5,6 +5,10 @@ import { BaseApi } from './base-api';
 
 import { EventsHandler } from '@/events-handler';
 
+const GetProjectTerminalsSchema = z.object({
+  projectDir: z.string().min(1, 'Project directory is required'),
+});
+
 const CreateTerminalSchema = z.object({
   baseDir: z.string().min(1, 'Project directory is required'),
   taskId: z.string().min(1, 'Task ID is required'),
@@ -116,6 +120,18 @@ export class TerminalApi extends BaseApi {
       this.handleRequest(async (req, res) => {
         const buffer = this.eventsHandler.getTerminalBuffer(req.params.terminalId);
         res.status(200).json(buffer);
+      }),
+    );
+
+    router.get(
+      '/project/terminals',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(GetProjectTerminalsSchema, req.query, res);
+        if (!parsed) {
+          return;
+        }
+
+        res.status(200).json(this.eventsHandler.getTerminalsForProject(parsed.projectDir));
       }),
     );
 

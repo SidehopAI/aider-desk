@@ -771,6 +771,7 @@ const api: ApplicationAPI = {
   closeTerminal: (terminalId) => ipcRenderer.invoke('terminal-close', terminalId),
   getTerminalForTask: (taskId) => ipcRenderer.invoke('terminal-get-for-task', taskId),
   getAllTerminalsForTask: (taskId) => ipcRenderer.invoke('terminal-get-all-for-task', taskId),
+  getTerminalsForProject: (baseDir) => ipcRenderer.invoke('terminal-get-for-project', baseDir),
   getTerminalBuffer: (terminalId) => ipcRenderer.invoke('terminal-get-buffer', terminalId),
 
   // Worktree merge operations

@@ -241,6 +241,14 @@ describe('BrowserApi file downloads', () => {
   });
 });
 
+it('discovers live terminals by project rather than the currently selected task', async () => {
+  const sessions = [{ id: 'pty', taskId: 'task-1', pinned: true }];
+  mocks.get.mockResolvedValueOnce({ data: sessions });
+  const api = new BrowserApi();
+  await expect(api.getTerminalsForProject('/my project')).resolves.toEqual(sessions);
+  expect(mocks.get).toHaveBeenCalledWith('/project/terminals', { params: { projectDir: '/my project' } });
+});
+
 describe('BrowserApi task-state definitions', () => {
   it('fetches merged definitions with project scope and transports refresh flags', async () => {
     vi.clearAllMocks();

@@ -16,6 +16,7 @@ import {
   clearProjectTasks,
   useProjectStore,
 } from '@/stores/projectStore';
+import { connectProjectTerminals } from '@/stores/terminalSessions';
 import { unloadTasks } from '@/stores/taskStore';
 import { releaseTaskFiles, useTaskAllFiles } from '@/stores/taskFilesStore';
 import { getTaskDir, getSortedVisibleTasks } from '@/utils/task-utils';
@@ -75,6 +76,8 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   const { isMobile } = useResponsive();
   const setItemsProvider = useCommandPaletteStore((state) => state.setItemsProvider);
   const clearItems = useCommandPaletteStore((state) => state.clearItems);
+
+  useEffect(() => connectProjectTerminals(api, projectDir), [api, projectDir]);
 
   const tasks = useProjectTasks(projectDir);
   const [optimisticTasks, setOptimisticTasks] = useOptimistic(tasks);

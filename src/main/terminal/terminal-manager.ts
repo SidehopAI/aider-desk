@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as pty from '@homebridge/node-pty-prebuilt-multiarch';
 import { v4 as uuidv4 } from 'uuid';
 
-import type { TerminalBufferData } from '@common/types';
+import type { TerminalBufferData, TerminalSession } from '@common/types';
 
 import logger from '@/logger';
 import { TelemetryManager } from '@/telemetry';
@@ -11,11 +11,8 @@ import { EventManager } from '@/events';
 
 const MAX_OUTPUT_BUFFER_LENGTH = 100_000;
 
-export interface TerminalInstance {
-  id: string;
+export interface TerminalInstance extends TerminalSession {
   baseDir: string;
-  taskId: string;
-  pinned: boolean;
   ptyProcess: pty.IPty;
   cols: number;
   rows: number;
@@ -239,6 +236,12 @@ export class TerminalManager {
 
   public getTerminalForTask(taskId: string): TerminalInstance | undefined {
     return Array.from(this.terminals.values()).find((terminal) => terminal.taskId === taskId);
+  }
+
+  public getTerminalsForProject(baseDir: string): TerminalSession[] {
+    return Array.from(this.terminals.values())
+      .filter((terminal) => terminal.baseDir === baseDir)
+      .map(({ id, taskId, pinned }) => ({ id, taskId, pinned }));
   }
 
   public getTerminalsForTask(taskId: string): TerminalInstance[] {

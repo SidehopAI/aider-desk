@@ -56,6 +56,7 @@ import {
   TerminalBufferData,
   TerminalData,
   TerminalExitData,
+  TerminalSession,
   TodoItem,
   TokensInfoData,
   ToolData,
@@ -1363,6 +1364,9 @@ export class BrowserApi implements ApplicationAPI {
   async getAllTerminalsForTask(taskId: string): Promise<Array<{ id: string; taskId: string; cols: number; rows: number; baseDir: string }>> {
     const response = await this.apiClient.get(`/terminal/${taskId}/all`);
     return response.data.terminals || [];
+  }
+  getTerminalsForProject(baseDir: string): Promise<TerminalSession[]> {
+    return this.get('/project/terminals', { projectDir: baseDir });
   }
   getTerminalBuffer(terminalId: string): Promise<TerminalBufferData> {
     return this.get(`/terminal/buffer/${encodeURIComponent(terminalId)}`);

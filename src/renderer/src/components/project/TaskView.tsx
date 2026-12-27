@@ -185,6 +185,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     const [searchContainer, setSearchContainer] = useState<HTMLElement | null>(null);
     const terminalSessionKey = getSessionKey(projectDir, task.id);
     const pinnedTerminalTabs = useTerminalTabs(getPinnedSessionKey(projectDir));
+    const restoringTerminals = useTerminalStore((state) => state.restoringProjects.has(projectDir));
     const terminalVisibilityState = useTerminalStore((state) => state.visibleMap.get(terminalSessionKey));
     // The terminal panel is shown by default while the project has pinned (shared) terminal tabs
     const terminalVisible = terminalVisibilityState ?? pinnedTerminalTabs.length > 0;
@@ -1033,7 +1034,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
                   mode={currentMode}
                   onModeChanged={handleModeChange}
                   clearMessages={clearMessages}
-                  toggleTerminal={api.isTerminalSupported() ? toggleTerminal : undefined}
+                  toggleTerminal={api.isTerminalSupported() && !restoringTerminals ? toggleTerminal : undefined}
                   terminalVisible={terminalVisible}
                   showTaskInfoPanel={showTaskInfoPanel}
                   onToggleTaskInfoPanel={handleToggleTaskInfoPanel}

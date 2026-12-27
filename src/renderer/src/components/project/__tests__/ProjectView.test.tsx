@@ -5,6 +5,7 @@ import { HotkeysProvider } from 'react-hotkeys-hook';
 
 import { ProjectView } from '../ProjectView';
 
+import { getPinnedSessionKey, getSessionKey, useTerminalStore } from '@/stores/terminalStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { releaseTaskFiles } from '@/stores/taskFilesStore';
 import { useApi } from '@/contexts/ApiContext';
@@ -235,6 +236,63 @@ describe('ProjectView', () => {
       expect(mockApi.startProject).toHaveBeenCalledWith(projectDir);
       expect(mockApi.getTasks).toHaveBeenCalledWith(projectDir, false);
     });
+  });
+
+  it('restores the live terminal layout after a reload without starting or closing shells', async () => {
+    const task = getSessionKey(projectDir, 'task-1');
+    const pinned = getPinnedSessionKey(projectDir);
+    const view = render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().restoringProjects.has(projectDir)).toBe(false));
+    const store = useTerminalStore.getState();
+    const server = store.addTab(task);
+    store.setTabPtyId(task, server, 'server');
+    store.renameTab(task, server, 'Dev server');
+    store.moveTab(task, pinned, server, true);
+    const shell = store.addTab(task);
+    store.setTabPtyId(task, shell, 'shell');
+    store.reorderTab(task, shell, server);
+    store.setActiveTab(task, shell);
+    store.setVisible(task, false);
+    view.unmount();
+    expect(useTerminalStore.getState().tabsMap.has(task)).toBe(false);
+
+    mockApi.getTerminalsForProject.mockResolvedValueOnce([
+      { id: 'shell', taskId: 'task-1', pinned: false },
+      { id: 'server', taskId: 'deleted-task', pinned: true },
+      { id: 'other', taskId: 'task-2', pinned: false },
+    ]);
+    render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().tabsMap.has(task)).toBe(true));
+    expect(mockApi.getTerminalsForProject).toHaveBeenCalledWith(projectDir);
+    const { tabsMap, activeTabMap, visibleMap } = useTerminalStore.getState();
+    expect(tabsMap.get(task)).toEqual([{ id: shell, ptyId: 'shell', number: 2, order: 1, pinned: false }]);
+    expect(tabsMap.get(pinned)).toEqual([{ id: server, ptyId: 'server', name: 'Dev server', number: 1, order: 2, pinned: true }]);
+    expect(tabsMap.get(getSessionKey(projectDir, 'task-2'))).toMatchObject([{ ptyId: 'other', number: 3, order: 3 }]);
+    expect(activeTabMap.get(task)).toBe(shell);
+    expect(visibleMap.get(task)).toBe(false);
+    expect(mockApi.createTerminal).not.toHaveBeenCalled();
+    expect(mockApi.closeTerminal).not.toHaveBeenCalled();
+  });
+
+  it('discards exited terminals and uses the current backend owner when a pinned shell was unpinned elsewhere', async () => {
+    const task = getSessionKey(projectDir, 'task-1');
+    mockApi.getTerminalsForProject.mockResolvedValueOnce([
+      { id: 'exited', taskId: 'task-1', pinned: false },
+      { id: 'live', taskId: 'task-1', pinned: true },
+    ]);
+    const view = render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().tabsMap.has(task)).toBe(true));
+    view.unmount();
+
+    const otherTask = getSessionKey(projectDir, 'task-2');
+    mockApi.getTerminalsForProject.mockResolvedValueOnce([{ id: 'live', taskId: 'task-2', pinned: false }]);
+    render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().tabsMap.has(otherTask)).toBe(true));
+    const { tabsMap, visibleMap } = useTerminalStore.getState();
+    expect(tabsMap.has(task)).toBe(false);
+    expect(visibleMap.has(task)).toBe(false);
+    expect(tabsMap.has(getPinnedSessionKey(projectDir))).toBe(false);
+    expect(tabsMap.get(otherTask)).toMatchObject([{ ptyId: 'live', pinned: false }]);
   });
 
   it('keeps the submitted task in progress until a backend event reconciles its state', async () => {

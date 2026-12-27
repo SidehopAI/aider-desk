@@ -1369,6 +1369,12 @@ export interface CustomCommand extends Command {
   skills?: string[];
 }
 
+export interface TerminalSession {
+  id: string;
+  taskId: string;
+  pinned: boolean;
+}
+
 export interface TerminalBufferData {
   exists: boolean;
   data: string;

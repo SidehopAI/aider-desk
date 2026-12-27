@@ -61,6 +61,7 @@ import {
   TerminalBufferData,
   TerminalData,
   TerminalExitData,
+  TerminalSession,
   TodoItem,
   TokensInfoData,
   ToolData,
@@ -350,6 +351,7 @@ export interface ApplicationAPI {
   closeTerminal: (terminalId: string) => Promise<boolean>;
   getTerminalForTask: (taskId: string) => Promise<string | null>;
   getAllTerminalsForTask: (taskId: string) => Promise<Array<{ id: string; taskId: string; baseDir: string; cols: number; rows: number }>>;
+  getTerminalsForProject: (baseDir: string) => Promise<TerminalSession[]>;
   getTerminalBuffer: (terminalId: string) => Promise<TerminalBufferData>;
 
   // Worktree merge operations

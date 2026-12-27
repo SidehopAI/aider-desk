@@ -917,6 +917,10 @@ export class EventsHandler {
     return this.terminalManager.getTerminalBuffer(terminalId);
   }
 
+  getTerminalsForProject(baseDir: string) {
+    return this.terminalManager.getTerminalsForProject(baseDir);
+  }
+
   getTerminalsForTask(taskId: string): {
     id: string;
     taskId: string;

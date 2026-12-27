@@ -588,6 +588,10 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
     return eventsHandler.getTerminalForTask(taskId);
   });
 
+  ipcMain.handle('terminal-get-for-project', (_, baseDir: string) => {
+    return eventsHandler.getTerminalsForProject(baseDir);
+  });
+
   ipcMain.handle('terminal-get-all-for-task', async (_, taskId: string) => {
     return eventsHandler.getTerminalsForTask(taskId);
   });

@@ -22,6 +22,7 @@
 - added lazy README loading in the extensions details dialog with manifest-relative link and image resolution
 - added a deterministic generator with CI drift check for `packages/extensions/extensions.json` and documented the manifest format and community repository setup
 - updated Gemini and Vertex AI providers to include thoughts by default and treat a thinking budget of 0 as the model default instead of sending 0 to the API
+- added automatic reconnection to running terminals after UI reloads, preserving tab names, order, pins, active tab, and panel visibility
 
 ## [0.97.0]
 
