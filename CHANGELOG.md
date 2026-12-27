@@ -24,6 +24,7 @@
 - updated Gemini and Vertex AI providers to include thoughts by default and treat a thinking budget of 0 as the model default instead of sending 0 to the API
 - added automatic reconnection to running terminals after UI reloads, preserving tab names, order, pins, active tab, and panel visibility
 - fixed task state action buttons wrapping their labels mid-word and the description collapsing to one letter per line on narrow panels by wrapping the buttons as a single group to a second row
+- fixed Aider connector reconnect loops that could cause typing lag in long conversations by limiting the size of automatic context updates
 
 ## [0.97.0]
 
