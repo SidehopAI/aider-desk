@@ -39,7 +39,7 @@ it('exposes the tested command directly in the built-in skill without additional
 
 describe('create-extension project command', () => {
   const store = { getSettings: () => ({ extensions: { disabled: [] } }) } as unknown as Store;
-  const events = {} as EventManager;
+  const events = { sendExtensionsUpdated: vi.fn(), sendExtensionUIRefresh: vi.fn() } as unknown as EventManager;
   let root: string;
   let project: Project;
   let extensions: ExtensionManager;

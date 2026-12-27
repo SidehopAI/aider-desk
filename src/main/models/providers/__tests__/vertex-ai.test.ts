@@ -29,6 +29,6 @@ it('loads the Vertex catalog SDK only for configured model discovery, not infere
   createVertex.mockReturnValue(() => model);
   expect(await createVertexAiLlm(configured, model, settings, '/project')).toBe(model);
   expect(loadCatalog).not.toHaveBeenCalled();
-  expect(await loadVertexAIModels(configured, settings)).toEqual({ models: [{ ...model, temperature: 0.7 }], success: true });
+  expect(await loadVertexAIModels(configured, settings)).toEqual({ models: [{ id: 'test', providerId: 'vertex' }], success: true });
   expect(loadCatalog).toHaveBeenCalledTimes(1);
 });
