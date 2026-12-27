@@ -299,11 +299,9 @@ describe('ExtensionsSettings', () => {
       expect(mockApi.installExtension).not.toHaveBeenCalled();
     });
 
-    it.each([true, false])('explains why a project is needed without starting a task (onboarding: %s)', async (onboarding) => {
-      render(<ExtensionsSettings settings={mockSettings} setSettings={mockSetSettings} onboarding={onboarding} />);
-      if (!onboarding) {
-        switchToAvailableTab();
-      }
+    it('explains why a project is needed without starting a task', async () => {
+      render(<ExtensionsSettings settings={mockSettings} setSettings={mockSetSettings} />);
+      switchToAvailableTab();
       await screen.findByText('Test Extension');
       fireEvent.click(createActions()[0]);
       expect(screen.getByText('settings.extensions.create.noProject')).toBeVisible();
@@ -672,6 +670,22 @@ describe('ExtensionsSettings', () => {
   });
 
   describe('Onboarding Mode', () => {
+    const createActions = () => screen.queryAllByRole('button', { name: 'settings.extensions.create.action' });
+
+    it('does not offer Create with AI in the header or on a no-match state', async () => {
+      mockApi.getInstalledExtensions.mockResolvedValue([]);
+      mockApi.getAvailableExtensions.mockResolvedValue([createMockAvailableExtension()]);
+
+      render(<ExtensionsSettings settings={mockSettings} setSettings={mockSetSettings} onboarding />);
+      await screen.findByText('Test Extension');
+      expect(createActions()).toHaveLength(0);
+
+      fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'missing' } });
+      expect(await screen.findByText('settings.extensions.search.noMatches')).toBeVisible();
+      expect(screen.queryByText('settings.extensions.create.invitation')).not.toBeInTheDocument();
+      expect(createActions()).toHaveLength(0);
+    });
+
     it('shows the available list by default without tabs, scope selector or source management', async () => {
       const extension = createMockAvailableExtension();
 

@@ -16,6 +16,7 @@
 - fixed `config.json` corruption on nearly-full disks when `conf`/`atomically` performed a partial write that silently truncated the file
 - added API type setting (Chat Completions or Responses API) to the OpenAI and OpenAI Compatible providers, configurable per provider profile and per model override
 - improved onboarding provider setup by replacing Back/Next with always-visible Cancel/Save in the bottom panel while configuring a provider, removing the need to scroll to find Save
+- removed Create with AI from the extensions marketplace during onboarding, hiding the action in the header and the no-match state
 
 ## [0.97.0]
 

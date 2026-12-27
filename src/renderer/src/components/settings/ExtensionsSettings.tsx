@@ -500,12 +500,12 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
   const renderNoMatches = () => (
     <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
       <p className="text-sm text-text-muted">{t('settings.extensions.search.noMatches')}</p>
-      {searchLower && <p className="text-sm text-text-primary">{t('settings.extensions.create.invitation')}</p>}
+      {!onboarding && searchLower && <p className="text-sm text-text-primary">{t('settings.extensions.create.invitation')}</p>}
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Button size="sm" variant="text" onClick={handleClearFilters}>
           {t('settings.extensions.search.clear')}
         </Button>
-        {searchLower && createAction}
+        {!onboarding && searchLower && createAction}
       </div>
     </div>
   );
@@ -744,7 +744,6 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
           />
         </div>
 
-        {onboarding && createAction}
         {activeTab === Tab.Available && (
           <>
             <Select
