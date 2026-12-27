@@ -163,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 273
+      "installCount": 274
     },
     {
       "id": "protected-paths",
@@ -500,7 +500,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 236
+      "installCount": 237
     },
     {
       "id": "run-review",
@@ -741,7 +741,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 286
+      "installCount": 288
     },
     {
       "id": "dbx",
