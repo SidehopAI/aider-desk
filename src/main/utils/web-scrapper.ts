@@ -44,6 +44,8 @@ export class WebScraper {
         webSecurity: true,
       },
     });
+    // Mute the window so pages with autoplaying media (e.g. YouTube) stay silent during scraping
+    window.webContents.setAudioMuted(true);
 
     try {
       // Create timeout promise
