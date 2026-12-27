@@ -1,10 +1,13 @@
+import { useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
 import { CgSpinner } from 'react-icons/cg';
 import { FaCog, FaDownload } from 'react-icons/fa';
 
+import type { Components } from 'react-markdown';
 import type { AvailableExtension, InstalledExtension } from '@common/types';
 
+import { useApi } from '@/contexts/ApiContext';
 import { ExtensionSource } from '@/utils/extension-source';
 import { BaseDialog } from '@/components/common/BaseDialog';
 import { Button } from '@/components/common/Button';
@@ -21,11 +24,55 @@ const getDetailsData = (extension: InstalledExtension | AvailableExtension) => {
     iconUrl: isLoaded ? extension.metadata.iconUrl : extension.iconUrl,
     installCount: isLoaded ? undefined : extension.installCount,
     readmeContent: extension.readmeContent,
+    repositoryUrl: isLoaded ? undefined : extension.repositoryUrl,
+    readmePath: isLoaded ? undefined : extension.readme,
   };
+};
+
+const EXTERNAL_SCHEME_PATTERN = /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|#|\/\/)/;
+
+export const resolveReadmeRelativeUrl = (
+  url: string | undefined,
+  repositoryUrl: string | undefined,
+  readmePath: string | undefined,
+  isImage: boolean,
+): string | undefined => {
+  if (!url || EXTERNAL_SCHEME_PATTERN.test(url) || !repositoryUrl || !readmePath) {
+    return url;
+  }
+
+  try {
+    const parsedRepo = new URL(repositoryUrl);
+    if (parsedRepo.protocol !== 'https:' || parsedRepo.hostname !== 'github.com') {
+      return url;
+    }
+
+    const parts = parsedRepo.pathname.split('/').filter(Boolean);
+    if (parts.length < 2) {
+      return url;
+    }
+
+    const owner = parts[0];
+    const repo = parts[1].replace(/\.git$/, '');
+    const branch = parts.length >= 4 && parts[2] === 'tree' ? parts[3] : 'main';
+    const subPath = parts.length >= 4 && parts[2] === 'tree' ? parts.slice(4) : [];
+
+    const readmeSegments = readmePath.split('/').filter(Boolean);
+    const readmeDirSegments = readmeSegments.slice(0, -1);
+    const dirPath = [...subPath, ...readmeDirSegments].join('/');
+    const prefix = isImage ? `https://raw.githubusercontent.com/${owner}/${repo}/${branch}` : `https://github.com/${owner}/${repo}/blob/${branch}`;
+    const baseUrl = dirPath ? `${prefix}/${dirPath}/` : `${prefix}/`;
+
+    return new URL(url, baseUrl).toString();
+  } catch {
+    return url;
+  }
 };
 
 type Props = {
   extension: InstalledExtension | AvailableExtension;
+  repositoryUrl?: string;
+  readmePath?: string;
   source?: ExtensionSource;
   repoLabel?: string;
   isInstalled: boolean;
@@ -45,6 +92,8 @@ type Props = {
 
 export const ExtensionDetailsDialog = ({
   extension,
+  repositoryUrl,
+  readmePath,
   source,
   repoLabel,
   isInstalled,
@@ -62,8 +111,62 @@ export const ExtensionDetailsDialog = ({
   onOpenSettings,
 }: Props) => {
   const { t } = useTranslation();
+  const api = useApi();
   const data = getDetailsData(extension);
-  const hasReadme = data.readmeContent && data.readmeContent.trim().length > 0;
+
+  const effectiveRepositoryUrl = repositoryUrl ?? data.repositoryUrl;
+  const effectiveReadmePath = readmePath ?? data.readmePath;
+  const inlineReadme = data.readmeContent && data.readmeContent.trim().length > 0 ? data.readmeContent : null;
+  const shouldFetchReadme = !inlineReadme && Boolean(effectiveRepositoryUrl && effectiveReadmePath);
+  const requestKey = shouldFetchReadme ? `${extension.id}|${effectiveRepositoryUrl}|${data.version}|${effectiveReadmePath}` : null;
+
+  const [readmeState, setReadmeState] = useState<{ key: string; content: string | null; error: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!shouldFetchReadme || !requestKey || !effectiveRepositoryUrl || !effectiveReadmePath) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadReadme = async () => {
+      try {
+        const content = await api.getExtensionReadme(extension.id, effectiveRepositoryUrl, data.version, effectiveReadmePath);
+        if (!cancelled) {
+          setReadmeState({ key: requestKey, content, error: false });
+        }
+      } catch {
+        if (!cancelled) {
+          setReadmeState({ key: requestKey, content: null, error: true });
+        }
+      }
+    };
+
+    void loadReadme();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [api, data.version, effectiveReadmePath, effectiveRepositoryUrl, extension.id, requestKey, shouldFetchReadme]);
+
+  const currentFetchState = requestKey && readmeState?.key === requestKey ? readmeState : null;
+  const isLoadingReadme = shouldFetchReadme && !currentFetchState;
+  const readmeError = currentFetchState?.error ?? false;
+  const readmeContent = inlineReadme ?? currentFetchState?.content ?? null;
+  const hasReadme = readmeContent !== null && readmeContent.trim().length > 0;
+
+  const markdownComponents = useMemo<Components>(
+    () => ({
+      ...MARKDOWN_COMPONENTS,
+      a: ({ href, children, ...props }) => (
+        <a {...props} href={resolveReadmeRelativeUrl(href, effectiveRepositoryUrl, effectiveReadmePath, false)} target="_blank" rel="noopener noreferrer">
+          {children}
+        </a>
+      ),
+      img: ({ src, alt, ...props }) => <img {...props} src={resolveReadmeRelativeUrl(src, effectiveRepositoryUrl, effectiveReadmePath, true)} alt={alt} />,
+    }),
+    [effectiveReadmePath, effectiveRepositoryUrl],
+  );
 
   const footer = (
     <div className="flex items-center justify-between w-full gap-3">
@@ -105,6 +208,33 @@ export const ExtensionDetailsDialog = ({
     </div>
   );
 
+  const renderReadmeBody = () => {
+    if (isLoadingReadme) {
+      return (
+        <div className="flex items-center justify-center gap-2 py-8 text-xs text-text-muted">
+          <CgSpinner className="w-4 h-4 animate-spin" />
+          <span>{t('settings.extensions.loadingReadme')}</span>
+        </div>
+      );
+    }
+
+    if (readmeError) {
+      return <p className="text-xs text-text-muted py-4 text-center">{t('settings.extensions.readmeLoadError')}</p>;
+    }
+
+    if (hasReadme) {
+      return (
+        <div className="text-4xs text-text-primary max-w-none max-h-[50vh] overflow-y-auto bg-bg-primary-light rounded-md p-4 scrollbar-thin scrollbar-track-bg-secondary scrollbar-thumb-bg-tertiary hover:scrollbar-thumb-bg-fourth">
+          <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={markdownComponents}>
+            {readmeContent}
+          </ReactMarkdown>
+        </div>
+      );
+    }
+
+    return <p className="text-xs text-text-muted py-4 text-center">{t('settings.extensions.noReadme')}</p>;
+  };
+
   return (
     <BaseDialog title={data.name} onClose={onClose} width={880} footer={footer} contentClass="p-0">
       <div className="p-6 space-y-4">
@@ -134,15 +264,7 @@ export const ExtensionDetailsDialog = ({
         </div>
 
         {/* README */}
-        {hasReadme ? (
-          <div className="text-4xs text-text-primary max-w-none max-h-[50vh] overflow-y-auto bg-bg-primary-light rounded-md p-4 scrollbar-thin scrollbar-track-bg-secondary scrollbar-thumb-bg-tertiary hover:scrollbar-thumb-bg-fourth">
-            <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={MARKDOWN_COMPONENTS}>
-              {data.readmeContent!}
-            </ReactMarkdown>
-          </div>
-        ) : (
-          <p className="text-xs text-text-muted py-4 text-center">{t('settings.extensions.noReadme')}</p>
-        )}
+        {renderReadmeBody()}
       </div>
     </BaseDialog>
   );

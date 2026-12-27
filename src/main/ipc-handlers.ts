@@ -405,6 +405,10 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
     return await eventsHandler.getAvailableExtensions(repositories, forceRefresh, fetchOnly);
   });
 
+  ipcMain.handle('get-extension-readme', async (_, extensionId: string, repositoryUrl: string, version?: string, readmePath?: string) => {
+    return await eventsHandler.getExtensionReadme(extensionId, repositoryUrl, version, readmePath);
+  });
+
   ipcMain.handle('install-extension', async (_, extensionId: string, repositoryUrl: string, projectDir?: string) => {
     return await eventsHandler.installExtension(extensionId, repositoryUrl, projectDir);
   });

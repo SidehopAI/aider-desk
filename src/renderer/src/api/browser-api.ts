@@ -1817,6 +1817,16 @@ export class BrowserApi implements ApplicationAPI {
     });
   }
 
+  async getExtensionReadme(extensionId: string, repositoryUrl: string, version?: string, readmePath?: string): Promise<string | null> {
+    const response = await this.get<{ content: string | null }>('/extensions/readme', {
+      extensionId,
+      repositoryUrl,
+      version,
+      readmePath,
+    });
+    return response.content;
+  }
+
   installExtension(extensionId: string, repositoryUrl: string, projectDir?: string): Promise<ExtensionOperationResult> {
     return this.post('/extensions/install', {
       extensionId,

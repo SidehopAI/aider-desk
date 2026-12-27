@@ -15,7 +15,7 @@ Only when:
 2. **Create extension file(s)** in `packages/extensions/extensions/`
 3. **Implement Extension interface methods**
 4. **Export metadata and default class**
-5. **Update `packages/extensions/extensions.json`** — register the extension
+5. **Regenerate `packages/extensions/extensions.json`** — run `npm run extensions:manifest` and verify with `npm run extensions:manifest:check`
 6. **Check the generated marketplace listing**
 7. **Verify with type checking and code-checker**
 
@@ -65,38 +65,23 @@ Same as any extension — implement required methods, export metadata and class.
 
 Reference: [extension-interface.md](extension-interface.md)
 
-### Step 4: Register in extensions.json
+### Step 4: Regenerate extensions.json
 
 **This step is unique to In-Repo extensions.**
 
-Add an entry to `packages/extensions/extensions.json`:
+Run the manifest generator so `packages/extensions/extensions.json` stays in sync with your static metadata (and preserves existing `installCount` values):
 
-**Single-file entry:**
-```json
-{
-  "id": "my-extension",
-  "name": "My Extension",
-  "description": "Description of what it does",
-  "file": "my-extension.ts",
-  "type": "single",
-  "capabilities": ["onLoad", "onAgentStarted"]
-}
+```bash
+npm run extensions:manifest
 ```
 
-**Folder entry:**
-```json
-{
-  "id": "my-extension",
-  "name": "My Extension",
-  "description": "Description",
-  "folder": "my-extension",
-  "type": "folder",
-  "hasDependencies": true,
-  "capabilities": ["onLoad", "getCommands", "onAgentStarted"]
-}
+Verify there is no drift with:
+
+```bash
+npm run extensions:manifest:check
 ```
 
-**Important:** Always set `hasDependencies: true` for folder extensions, even if they don't have dependencies yet.
+Do not hand-edit `packages/extensions/extensions.json`.
 
 ### Step 5: Check marketplace metadata
 
@@ -122,5 +107,5 @@ npm install
 ## What NOT to do (In-Repo)
 
 - Do NOT use `@/` imports in extension files — use relative imports or `@aiderdesk/extensions` package imports only
-- Do NOT forget to update `extensions.json` — the CLI and install counts use this registry
+- Do NOT forget to run `npm run extensions:manifest` — CI checks for drift and discovery/CLI/install counts use this manifest
 - Do NOT place files outside `packages/extensions/extensions/` unless there's a specific reason (e.g., shared utilities should go in `packages/extensions/src/`)

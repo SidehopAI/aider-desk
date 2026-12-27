@@ -197,15 +197,13 @@ export default class ShowTitle implements Extension {
 
 ### Rule: Update registry and docs (In-Repo only)
 
-**When:** Target is In-Repo and extension file is created
+**When:** Target is In-Repo and an extension is created or updated (e.g., version, metadata, dependencies, or README changed)
 
-**Then:** Add entry to `packages/extensions/extensions.json`
+**Then:** Run `npm run extensions:manifest` to regenerate `packages/extensions/extensions.json` from the extension sources (preserving `installCount` by `id`). Do not hand-edit the manifest.
 
-**Must:** Include id, name, description, file or folder path, type, capabilities
+**Must:** Verify with `npm run extensions:manifest:check` (CI checks for drift).
 
-**Must:** Set `hasDependencies: true` for folder extensions
-
-**Then:** Check the static metadata (name, version, description, capabilities) and optional folder README. The marketplace generates listings from these files.
+**Then:** Check the static metadata (name, version, description, capabilities) and optional folder README. The manifest and marketplace generate listings from these files.
 
 **When:** Target is Project or Global
 
@@ -244,7 +242,7 @@ After completing this skill, report what you verified and what remains for the u
 - Default export is the extension class
 - No `@/` imports used
 - All UI/config .jsx components pass `assets/scripts/validate-extension-ui.mjs`
-- **If In-Repo:** extensions.json updated correctly
+- **If In-Repo:** `packages/extensions/extensions.json` regenerated with `npm run extensions:manifest` and verified with `npm run extensions:manifest:check`
 - **If In-Repo:** Marketplace metadata and optional README checked
 - **If In-Repo:** Type checking passes
 - Extension loads without errors

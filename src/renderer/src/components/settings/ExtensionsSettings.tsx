@@ -680,6 +680,8 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
     return (
       <ExtensionDetailsDialog
         extension={detailsExtension}
+        repositoryUrl={repositoryUrl}
+        readmePath={available?.readme}
         source={source}
         repoLabel={repoLabel}
         isInstalled={isInstalled}

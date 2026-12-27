@@ -134,6 +134,8 @@ AiderDesk uses **Vitest** with a multi-configuration approach. For all testing g
 
 **Note**: `packages/extensions/extensions.d.ts` is auto-generated from `packages/common/src/extensions.ts`. Never edit it manually, no need to mention it or worry about it, just update the source in `packages/common/src/extensions.ts` instead.
 
+**Note**: `packages/extensions/extensions.json` is auto-generated from `packages/extensions/extensions/` (preserving `installCount` by `id`). Whenever you add, remove, or update an in-repo extension (for example, bumping its `version`, changing `static metadata`, toggling dependencies, or adding/removing a README), run `npm run extensions:manifest` to regenerate it. CI checks for drift with `npm run extensions:manifest:check`.
+
 Refer to the **Writing Tests** skill for:
 - Detailed test patterns and examples
 - Component and unit testing strategies

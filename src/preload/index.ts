@@ -176,6 +176,8 @@ const api: ApplicationAPI = {
   getExtensionToolsInfo: (projectDir?: string) => ipcRenderer.invoke('get-extension-tools-info', projectDir),
   getAvailableExtensions: (repositories: string[], forceRefresh?: boolean, fetchOnly?: boolean) =>
     ipcRenderer.invoke('get-available-extensions', repositories, forceRefresh, fetchOnly),
+  getExtensionReadme: (extensionId: string, repositoryUrl: string, version?: string, readmePath?: string) =>
+    ipcRenderer.invoke('get-extension-readme', extensionId, repositoryUrl, version, readmePath),
   installExtension: (extensionId: string, repositoryUrl: string, projectDir?: string) =>
     ipcRenderer.invoke('install-extension', extensionId, repositoryUrl, projectDir),
   uninstallExtension: (extensionId: string, projectDir?: string) => ipcRenderer.invoke('uninstall-extension', extensionId, projectDir),

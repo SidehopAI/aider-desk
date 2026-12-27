@@ -51,6 +51,8 @@
     "test:e2e:headed": "playwright test --config e2e/playwright.config.ts --headed",
     "test:e2e:debug": "playwright test --config e2e/playwright.config.ts --debug",
     "audit:compiler": "node scripts/react-compiler-audit.mjs",
+    "extensions:manifest": "node scripts/generate-extensions-manifest.mjs",
+    "extensions:manifest:check": "node scripts/generate-extensions-manifest.mjs --check",
     "validate:locales": "node scripts/validate-locales.mjs",
     "validate": "npm-run-all --parallel lint typecheck test:web test:node validate:locales"
   },

@@ -762,6 +762,8 @@
       },
       "filters": "Фильтры",
       "noReadme": "README для этого расширения недоступен.",
+      "loadingReadme": "Загрузка README...",
+      "readmeLoadError": "Не удалось загрузить README.",
       "source": {
         "allSources": "Все источники",
         "official": "Официальные",

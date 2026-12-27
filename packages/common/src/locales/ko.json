@@ -761,6 +761,8 @@
       },
       "filters": "필터",
       "noReadme": "이 확장에 사용할 수 있는 README가 없습니다.",
+      "loadingReadme": "README 불러오는 중...",
+      "readmeLoadError": "README를 불러올 수 없습니다.",
       "source": {
         "allSources": "모든 소스",
         "official": "공식",

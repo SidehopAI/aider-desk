@@ -90,7 +90,7 @@ packages/extensions/extensions/my-extension/
 **Requirements:**
 - Must have package.json
 - Must have tsconfig.json with ES2020+ module
-- Must set `hasDependencies: true` in extensions.json
+- `hasDependencies` is detected automatically from `package.json` when running `npm run extensions:manifest`
 
 ## Choosing Extension Type
 
@@ -156,31 +156,11 @@ tree-sitter-repo-map/
 
 ## Updating extensions.json
 
-### Single-File Entry
+For in-repo extensions, regenerate `packages/extensions/extensions.json` from static source metadata rather than editing it manually:
 
-```json
-{
-  "id": "my-extension",
-  "name": "My Extension",
-  "description": "Description of what it does",
-  "file": "extensions/my-extension.ts",
-  "type": "single",
-  "capabilities": ["onLoad", "onAgentStarted"]
-}
+```bash
+npm run extensions:manifest
+npm run extensions:manifest:check
 ```
 
-### Folder Entry
-
-```json
-{
-  "id": "my-extension",
-  "name": "My Extension",
-  "description": "Description",
-  "folder": "extensions/my-extension",
-  "type": "folder",
-  "hasDependencies": true,
-  "capabilities": ["onLoad", "getCommands", "onAgentStarted"]
-}
-```
-
-**Note:** Always set `hasDependencies: true` for folder extensions, even if they don't have dependencies yet. This ensures proper loading.
+The generator writes `schemaVersion: 2`, reads `static metadata` without executing extension code, detects folder/single-file layouts, `package.json` (`hasDependencies`), and `README.md` (`readme`), and preserves existing `installCount` values by `id`.

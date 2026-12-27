@@ -1,11 +1,11 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-import * as ts from 'typescript';
 import { AvailableExtension } from '@common/types';
 import { ExtensionMetadata } from '@common/extensions';
 
 import { parseStaticMetadata } from './static-metadata';
+import { isSafeRelativePath, parseExtensionManifest, parseInstallCounts } from './extension-manifest';
 
 import logger from '@/logger';
 import { execWithShellPath } from '@/utils/shell';
@@ -16,6 +16,18 @@ interface CacheEntry {
   extensions: AvailableExtension[];
 }
 
+interface ReadmeCacheEntry {
+  timestamp: number;
+  content: string;
+}
+
+interface GitHubRepoInfo {
+  owner: string;
+  repo: string;
+  branch: string;
+  subPath: string[];
+}
+
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export class ExtensionFetcher {
@@ -23,7 +35,32 @@ export class ExtensionFetcher {
   private static readonly GITHUB_REPO = /^[A-Za-z0-9_.-]{1,100}$/;
 
   private cache = new Map<string, CacheEntry>();
+  private readmeCache = new Map<string, ReadmeCacheEntry>();
+  private repoRootExtensions = new Map<string, string>();
+  private inFlightRepoFetches = new Map<string, Promise<AvailableExtension[]>>();
+  private inFlightReadmeFetches = new Map<string, Promise<string | null>>();
   private getAvailableExtensionsPromises = new Map<string, Promise<AvailableExtension[]>>();
+
+  async preloadManifests(repositories: string[]): Promise<AvailableExtension[]> {
+    const allExtensions: AvailableExtension[] = [];
+    const failures: unknown[] = [];
+
+    for (const repoUrl of repositories) {
+      try {
+        const extensions = await this.fetchExtensionsFromRepo(repoUrl, false, false);
+        allExtensions.push(...extensions);
+      } catch (error) {
+        failures.push(error);
+        logger.debug(`[ExtensionFetcher] Manifest preload skipped for ${repoUrl}:`, error);
+      }
+    }
+
+    if (repositories.length > 0 && failures.length === repositories.length) {
+      throw new AggregateError(failures, 'Failed to preload all extension manifests');
+    }
+
+    return allExtensions;
+  }
 
   async getAvailableExtensions(repositories: string[], forceRefresh = false): Promise<AvailableExtension[]> {
     const key = [...repositories].sort().join('\n');
@@ -49,7 +86,7 @@ export class ExtensionFetcher {
 
     for (const repoUrl of repositories) {
       try {
-        const extensions = await this.fetchExtensionsFromRepo(repoUrl, forceRefresh);
+        const extensions = await this.fetchExtensionsFromRepo(repoUrl, forceRefresh, true);
         allExtensions.push(...extensions);
       } catch (error) {
         failures.push(error);
@@ -63,13 +100,59 @@ export class ExtensionFetcher {
     return allExtensions;
   }
 
-  async fetchExtensionsFromRepo(repoUrl: string, forceRefresh: boolean): Promise<AvailableExtension[]> {
+  async fetchExtensionsFromRepo(repoUrl: string, forceRefresh: boolean, allowFallback = true): Promise<AvailableExtension[]> {
     const cached = this.cache.get(repoUrl);
     const now = Date.now();
 
     if (!forceRefresh && cached && now - cached.timestamp < CACHE_TTL_MS) {
       logger.debug(`[ExtensionFetcher] Using cached extensions for ${repoUrl}`);
       return cached.extensions;
+    }
+
+    const inFlightKey = `${repoUrl}\n${allowFallback ? 'fallback' : 'manifest'}`;
+    if (!forceRefresh) {
+      const existing = this.inFlightRepoFetches.get(inFlightKey);
+      if (existing) {
+        return await existing;
+      }
+      if (!allowFallback) {
+        const fallbackInFlight = this.inFlightRepoFetches.get(`${repoUrl}\nfallback`);
+        if (fallbackInFlight) {
+          return await fallbackInFlight;
+        }
+      }
+    }
+
+    const fetchPromise = this.fetchExtensionsFromRepoInternal(repoUrl, cached, allowFallback);
+    this.inFlightRepoFetches.set(inFlightKey, fetchPromise);
+
+    try {
+      return await fetchPromise;
+    } finally {
+      if (this.inFlightRepoFetches.get(inFlightKey) === fetchPromise) {
+        this.inFlightRepoFetches.delete(inFlightKey);
+      }
+    }
+  }
+
+  private async fetchExtensionsFromRepoInternal(repoUrl: string, cached: CacheEntry | undefined, allowFallback: boolean): Promise<AvailableExtension[]> {
+    const manifestResult = await this.fetchManifestFromRepo(repoUrl);
+    if (manifestResult) {
+      this.repoRootExtensions.delete(repoUrl);
+      this.cache.set(repoUrl, {
+        timestamp: Date.now(),
+        extensions: manifestResult,
+      });
+      logger.info(`[ExtensionFetcher] Loaded ${manifestResult.length} extension(s) from manifest for ${repoUrl}`);
+      return manifestResult;
+    }
+
+    if (!allowFallback) {
+      if (cached) {
+        logger.warn(`[ExtensionFetcher] Manifest unavailable, returning stale cache for ${repoUrl}`);
+        return cached.extensions;
+      }
+      throw new Error(`No valid extension manifest available for ${repoUrl}`);
     }
 
     try {
@@ -79,7 +162,7 @@ export class ExtensionFetcher {
       await this.mergeInstallCounts(extensions, extensionsPath, repoDir);
 
       this.cache.set(repoUrl, {
-        timestamp: now,
+        timestamp: Date.now(),
         extensions,
       });
 
@@ -92,6 +175,167 @@ export class ExtensionFetcher {
       }
       throw error;
     }
+  }
+
+  private async fetchManifestFromRepo(repoUrl: string): Promise<AvailableExtension[] | null> {
+    const candidateUrls = this.getManifestCandidateUrls(repoUrl);
+    if (candidateUrls.length === 0) {
+      return null;
+    }
+
+    for (const url of candidateUrls) {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          logger.debug(`[ExtensionFetcher] Manifest request returned ${response.status} for ${url}`);
+          continue;
+        }
+
+        const data: unknown = await response.json();
+        const extensions = parseExtensionManifest(data, repoUrl);
+        if (extensions) {
+          return extensions;
+        }
+
+        logger.debug(`[ExtensionFetcher] Manifest at ${url} is not a valid schema v2 manifest; trying fallback`);
+      } catch (error) {
+        logger.debug(`[ExtensionFetcher] Failed to fetch manifest from ${url}:`, error);
+      }
+    }
+
+    return null;
+  }
+
+  async getExtensionReadme(extensionId: string, repositoryUrl: string, version?: string, readmePath?: string): Promise<string | null> {
+    const cachedExtensions = this.cache.get(repositoryUrl)?.extensions;
+    const cachedExtension = cachedExtensions?.find((ext) => ext.id === extensionId);
+
+    if (cachedExtension?.readmeContent && cachedExtension.readmeContent.trim().length > 0) {
+      return cachedExtension.readmeContent;
+    }
+
+    const relativeReadmePath = readmePath ?? cachedExtension?.readme;
+    if (!relativeReadmePath || !isSafeRelativePath(relativeReadmePath)) {
+      return null;
+    }
+
+    const rawBase = this.getRawUrl(repositoryUrl);
+    if (!rawBase) {
+      return null;
+    }
+
+    const cacheKey = `${repositoryUrl}\n${extensionId}\n${version ?? ''}\n${relativeReadmePath}`;
+    const cachedReadme = this.readmeCache.get(cacheKey);
+    if (cachedReadme && Date.now() - cachedReadme.timestamp < CACHE_TTL_MS) {
+      return cachedReadme.content;
+    }
+
+    const inFlight = this.inFlightReadmeFetches.get(cacheKey);
+    if (inFlight) {
+      return await inFlight;
+    }
+
+    const fetchPromise = this.fetchReadmeFromRawUrl(`${rawBase}/${relativeReadmePath}`, cacheKey);
+    this.inFlightReadmeFetches.set(cacheKey, fetchPromise);
+
+    try {
+      return await fetchPromise;
+    } finally {
+      if (this.inFlightReadmeFetches.get(cacheKey) === fetchPromise) {
+        this.inFlightReadmeFetches.delete(cacheKey);
+      }
+    }
+  }
+
+  private async fetchReadmeFromRawUrl(url: string, cacheKey: string): Promise<string | null> {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        logger.debug(`[ExtensionFetcher] README request returned ${response.status} for ${url}`);
+        return null;
+      }
+
+      const content = await response.text();
+      if (!content.trim()) {
+        return null;
+      }
+
+      this.readmeCache.set(cacheKey, {
+        timestamp: Date.now(),
+        content,
+      });
+      return content;
+    } catch (error) {
+      logger.debug(`[ExtensionFetcher] Failed to fetch README from ${url}:`, error);
+      return this.readmeCache.get(cacheKey)?.content ?? null;
+    }
+  }
+
+  isRepoRootExtension(repoUrl: string, extensionId: string): boolean {
+    return this.repoRootExtensions.get(repoUrl) === extensionId;
+  }
+
+  private getGitHubRepoInfo(webUrl: string): GitHubRepoInfo | null {
+    try {
+      const url = new URL(webUrl);
+      if (url.protocol !== 'https:' || url.hostname !== 'github.com') {
+        return null;
+      }
+
+      const pathParts = url.pathname.split('/').filter(Boolean);
+      if (pathParts.length < 2) {
+        return null;
+      }
+
+      const owner = pathParts[0];
+      const repo = pathParts[1].replace(/\.git$/, '');
+
+      if (!ExtensionFetcher.GITHUB_OWNER.test(owner)) {
+        return null;
+      }
+      if (repo === '.' || repo === '..' || !ExtensionFetcher.GITHUB_REPO.test(repo)) {
+        return null;
+      }
+
+      if (pathParts.length >= 4 && pathParts[2] === 'tree') {
+        const branch = pathParts[3];
+        const subPath = pathParts.slice(4);
+        if (subPath.some((segment) => segment === '.' || segment === '..')) {
+          return null;
+        }
+        return { owner, repo, branch, subPath };
+      }
+
+      if (pathParts.length === 2) {
+        return { owner, repo, branch: 'main', subPath: [] };
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  private getManifestCandidateUrls(repoUrl: string): string[] {
+    const info = this.getGitHubRepoInfo(repoUrl);
+    if (!info) {
+      return [];
+    }
+
+    const base = `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}`;
+    const candidates: string[] = [];
+
+    if (info.subPath.length === 0) {
+      candidates.push(`${base}/extensions.json`);
+      return candidates;
+    }
+
+    candidates.push(`${base}/${info.subPath.join('/')}/extensions.json`);
+
+    const parentPath = info.subPath.slice(0, -1);
+    candidates.push(parentPath.length > 0 ? `${base}/${parentPath.join('/')}/extensions.json` : `${base}/extensions.json`);
+
+    return candidates;
   }
 
   private async ensureReposCacheDir(): Promise<void> {
@@ -153,31 +397,11 @@ export class ExtensionFetcher {
   }
 
   private getCloneUrl(webUrl: string): string | null {
-    try {
-      const url = new URL(webUrl);
-      if (url.protocol !== 'https:' || url.hostname !== 'github.com') {
-        return null;
-      }
-
-      const pathParts = url.pathname.split('/').filter(Boolean);
-      if (pathParts.length < 2) {
-        return null;
-      }
-
-      const owner = pathParts[0];
-      const repo = pathParts[1].replace(/\.git$/, '');
-
-      if (!ExtensionFetcher.GITHUB_OWNER.test(owner)) {
-        return null;
-      }
-      if (repo === '.' || repo === '..' || !ExtensionFetcher.GITHUB_REPO.test(repo)) {
-        return null;
-      }
-
-      return `https://github.com/${owner}/${repo}.git`;
-    } catch {
+    const info = this.getGitHubRepoInfo(webUrl);
+    if (!info) {
       return null;
     }
+    return `https://github.com/${info.owner}/${info.repo}.git`;
   }
 
   private getExtensionSubPath(repoUrl: string): string | null {
@@ -240,6 +464,7 @@ export class ExtensionFetcher {
             // README.md doesn't exist or can't be read, that's fine
           }
 
+          this.repoRootExtensions.set(repoUrl, repoName);
           extensions.push({
             ...metadata,
             id: repoName,
@@ -253,6 +478,8 @@ export class ExtensionFetcher {
           return extensions;
         }
       }
+
+      this.repoRootExtensions.delete(repoUrl);
 
       for (const entry of entries) {
         if (entry.isDirectory()) {
@@ -327,14 +554,8 @@ export class ExtensionFetcher {
 
       try {
         const content = await fs.readFile(candidate, 'utf-8');
-        const registry = JSON.parse(content) as { extensions?: { id?: string; installCount?: number }[] };
-
-        const counts = new Map<string, number>();
-        for (const entry of registry.extensions ?? []) {
-          if (entry.id && typeof entry.installCount === 'number') {
-            counts.set(entry.id, entry.installCount);
-          }
-        }
+        const registry: unknown = JSON.parse(content);
+        const counts = parseInstallCounts(registry);
 
         if (counts.size === 0) {
           continue;
@@ -394,29 +615,17 @@ export class ExtensionFetcher {
 
   private async getStaticMetadata(filePath: string): Promise<ExtensionMetadata | null> {
     const fileContent = await fs.readFile(filePath, 'utf-8');
+    const ts = await import('typescript');
     return parseStaticMetadata(ts, filePath, fileContent) as ExtensionMetadata | null;
   }
 
   private convertToGitHubRawUrl(webUrl: string): string | null {
-    try {
-      // Match URL with specific path: github.com/{owner}/{repo}/tree/{branch}/{path}
-      const matchWithPath = webUrl.match(/github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)\/(.+)/);
-      if (matchWithPath) {
-        const [, owner, repo, branch, path] = matchWithPath;
-        return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`;
-      }
-
-      // Match repository root URL: github.com/{owner}/{repo}
-      const matchRoot = webUrl.match(/github\.com\/([^/]+)\/([^/]+)\/?$/);
-      if (matchRoot) {
-        const [, owner, repo] = matchRoot;
-        return `https://raw.githubusercontent.com/${owner}/${repo}/main`;
-      }
-
-      return null;
-    } catch {
+    const info = this.getGitHubRepoInfo(webUrl);
+    if (!info) {
       return null;
     }
+    const base = `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}`;
+    return info.subPath.length > 0 ? `${base}/${info.subPath.join('/')}` : base;
   }
 
   getRawUrl(webUrl: string): string | null {

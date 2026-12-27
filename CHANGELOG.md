@@ -18,6 +18,9 @@
 - improved onboarding provider setup by replacing Back/Next with always-visible Cancel/Save in the bottom panel while configuring a provider, removing the need to scroll to find Save
 - removed Create with AI from the extensions marketplace during onboarding, hiding the action in the header and the no-match state
 - fixed audio from autoplaying media (e.g. YouTube videos) playing briefly when fetching a URL by muting the hidden scraping window
+- improved extension discovery to be manifest-first, avoiding git operations and TypeScript parsing during startup by preloading official and community manifests over HTTP with Git-based scanning kept as an on-demand fallback
+- added lazy README loading in the extensions details dialog with manifest-relative link and image resolution
+- added a deterministic generator with CI drift check for `packages/extensions/extensions.json` and documented the manifest format and community repository setup
 
 ## [0.97.0]
 

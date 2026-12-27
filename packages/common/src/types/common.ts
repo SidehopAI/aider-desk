@@ -1459,6 +1459,7 @@ export interface AvailableExtension {
   folder?: string;
   repositoryUrl: string;
   hasDependencies?: boolean;
+  readme?: string;
   readmeContent?: string;
   installCount?: number;
 }

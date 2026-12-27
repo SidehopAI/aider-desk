@@ -325,6 +325,7 @@ export const createMockApi = (overrides: Partial<ApplicationAPI> = {}): MockedOb
     getInstalledExtensions: vi.fn((): Promise<InstalledExtension[]> => Promise.resolve([])),
     getExtensionToolsInfo: vi.fn((): Promise<ExtensionToolInfo[]> => Promise.resolve([])),
     getAvailableExtensions: vi.fn((): Promise<AvailableExtension[]> => Promise.resolve([])),
+    getExtensionReadme: vi.fn((): Promise<string | null> => Promise.resolve(null)),
     installExtension: vi.fn((): Promise<ExtensionOperationResult> => Promise.resolve({ success: true })),
     uninstallExtension: vi.fn((): Promise<boolean> => Promise.resolve(true)),
     updateExtension: vi.fn((): Promise<ExtensionOperationResult> => Promise.resolve({ success: true })),

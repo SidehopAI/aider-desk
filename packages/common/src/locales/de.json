@@ -758,6 +758,8 @@
       },
       "filters": "Filter",
       "noReadme": "Für diese Erweiterung ist keine README verfügbar.",
+      "loadingReadme": "README wird geladen...",
+      "readmeLoadError": "README konnte nicht geladen werden.",
       "source": {
         "allSources": "Alle Quellen",
         "official": "Offiziell",

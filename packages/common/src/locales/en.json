@@ -762,6 +762,8 @@
       },
       "filters": "Filters",
       "noReadme": "No README available for this extension.",
+      "loadingReadme": "Loading README...",
+      "readmeLoadError": "Could not load README.",
       "source": {
         "allSources": "All sources",
         "official": "Official",

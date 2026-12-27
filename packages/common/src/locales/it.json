@@ -758,6 +758,8 @@
       },
       "filters": "Filtri",
       "noReadme": "Nessun README disponibile per questa estensione.",
+      "loadingReadme": "Caricamento README...",
+      "readmeLoadError": "Impossibile caricare il README.",
       "source": {
         "allSources": "Tutte le origini",
         "official": "Ufficiale",

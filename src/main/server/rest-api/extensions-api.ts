@@ -20,6 +20,13 @@ const GetAvailableExtensionsSchema = z.object({
   fetchOnly: z.coerce.boolean().optional(),
 });
 
+const GetExtensionReadmeSchema = z.object({
+  extensionId: z.string().min(1, 'Extension ID is required'),
+  repositoryUrl: z.string().url('Repository URL must be a valid URL'),
+  version: z.string().optional(),
+  readmePath: z.string().optional(),
+});
+
 const InstallExtensionSchema = z.object({
   extensionId: z.string().min(1, 'Extension ID is required'),
   repositoryUrl: z.string().url('Repository URL must be a valid URL'),
@@ -107,6 +114,20 @@ export class ExtensionsApi extends BaseApi {
         const repositories = parsed.repositories ? parsed.repositories.split(',') : [];
         const extensions = await this.eventsHandler.getAvailableExtensions(repositories, parsed.forceRefresh, parsed.fetchOnly);
         res.status(200).json(extensions);
+      }),
+    );
+
+    // Get extension README lazily
+    router.get(
+      '/extensions/readme',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(GetExtensionReadmeSchema, req.query, res);
+        if (!parsed) {
+          return;
+        }
+
+        const content = await this.eventsHandler.getExtensionReadme(parsed.extensionId, parsed.repositoryUrl, parsed.version, parsed.readmePath);
+        res.status(200).json({ content });
       }),
     );
 

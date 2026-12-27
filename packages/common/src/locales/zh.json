@@ -762,6 +762,8 @@
       },
       "filters": "筛选",
       "noReadme": "此扩展没有可用的 README。",
+      "loadingReadme": "正在加载 README...",
+      "readmeLoadError": "无法加载 README。",
       "source": {
         "allSources": "所有来源",
         "official": "官方",

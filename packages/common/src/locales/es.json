@@ -762,6 +762,8 @@
       },
       "filters": "Filtros",
       "noReadme": "Esta extensión no tiene README.",
+      "loadingReadme": "Cargando README...",
+      "readmeLoadError": "No se pudo cargar el README.",
       "source": {
         "allSources": "Todos los orígenes",
         "official": "Oficial",

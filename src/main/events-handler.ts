@@ -1691,6 +1691,10 @@ export class EventsHandler {
     return await this.extensionManager.getAvailableExtensions(repositories, forceRefresh, fetchOnly);
   }
 
+  async getExtensionReadme(extensionId: string, repositoryUrl: string, version?: string, readmePath?: string): Promise<string | null> {
+    return await this.extensionManager.getExtensionReadme(extensionId, repositoryUrl, version, readmePath);
+  }
+
   async installExtension(extensionId: string, repositoryUrl: string, projectDir?: string): Promise<ExtensionOperationResult> {
     let project: Project | undefined = undefined;
     if (projectDir) {
