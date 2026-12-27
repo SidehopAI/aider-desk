@@ -15,7 +15,7 @@ import { useAgents } from '@/contexts/AgentsContext';
 import { useModelProviders } from '@/contexts/ModelProviderContext';
 import { AiderSettings } from '@/components/settings/AiderSettings';
 import { LanguageSelector } from '@/components/settings/LanguageSelector';
-import { OnboardingProviderSetup } from '@/components/onboarding/OnboardingProviderSetup';
+import { OnboardingProviderSetup, OnboardingProviderSetupRef } from '@/components/onboarding/OnboardingProviderSetup';
 import { OnboardingPathChoice } from '@/components/onboarding/OnboardingPathChoice';
 import { OnboardingAgentStep } from '@/components/onboarding/OnboardingAgentStep';
 import { Button } from '@/components/common/Button';
@@ -43,10 +43,12 @@ export const Onboarding = () => {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isStepBusy, setIsStepBusy] = useState(false);
+  const [isProviderConfiguring, setIsProviderConfiguring] = useState(false);
   const [telemetryConsent, setTelemetryConsent] = useState(false);
   const [openedProjectDir, setOpenedProjectDir] = useState<string>();
   const [isProjectStepReady, setIsProjectStepReady] = useState(false);
   const projectStepRef = useRef<OnboardingProjectStepRef>(null);
+  const providerSetupRef = useRef<OnboardingProviderSetupRef>(null);
   const navigationDisabled = isNavigating || isSaving || isStepBusy;
   const hasProvider = providers.some((provider) => !provider.disabled);
   const canSkipStep = (step === 3 && !hasProvider) || (step === 6 && !isProjectStepReady);
@@ -213,6 +215,20 @@ export const Onboarding = () => {
     }
   };
 
+  const handleProviderSave = () => {
+    if (navigationDisabled) {
+      return;
+    }
+    providerSetupRef.current?.submit();
+  };
+
+  const handleProviderCancel = () => {
+    if (navigationDisabled) {
+      return;
+    }
+    providerSetupRef.current?.cancel();
+  };
+
   const handleExitReplay = () => navigate(ROUTES.Home, { replace: true });
 
   const handleFinish = async () => {
@@ -356,7 +372,12 @@ export const Onboarding = () => {
         return (
           <div className="space-y-4">
             <StepHeading title={t('onboarding.providers.connectTitle')} subtitle={t('onboarding.providers.connectDescription')} />
-            <OnboardingProviderSetup onProviderAdded={handleProviderAdded} onBusyChange={setIsStepBusy} />
+            <OnboardingProviderSetup
+              ref={providerSetupRef}
+              onProviderAdded={handleProviderAdded}
+              onBusyChange={setIsStepBusy}
+              onConfiguringChange={setIsProviderConfiguring}
+            />
             <div className="p-3 bg-info-subtle rounded-lg border border-info-light-emphasis">
               <p className="text-xs text-info-lightest">{t('onboarding.providers.setupLater')}</p>
             </div>
@@ -478,29 +499,42 @@ export const Onboarding = () => {
         <div className="shrink-0 px-4 pb-8 pt-2">
           <div className="w-full max-w-4xl mx-auto">
             <div className="flex justify-between">
-              <div className="flex gap-2">
-                {isReplay && (
-                  <Button onClick={handleExitReplay} variant="text" disabled={navigationDisabled}>
+              {step === 3 && isProviderConfiguring ? (
+                <>
+                  <Button onClick={handleProviderCancel} variant="text" disabled={navigationDisabled}>
                     {t('common.cancel')}
                   </Button>
-                )}
-                {step > 1 && (
-                  <Button onClick={handleBack} variant="text" className="gap-2" disabled={navigationDisabled}>
-                    <HiArrowLeft className="w-4 h-4" />
-                    {t('common.back')}
+                  <Button onClick={handleProviderSave} disabled={navigationDisabled}>
+                    {isStepBusy ? t('common.loading') : t('common.save')}
                   </Button>
-                )}
-              </div>
-              {step < ONBOARDING_STEP_NAMES.length && (
-                <Button onClick={handleNext} className="gap-2" disabled={navigationDisabled}>
-                  {isNavigating ? t('common.loading') : canSkipStep ? t('onboarding.skipForNow') : t('common.next')}
-                  {!isNavigating && <HiArrowRight className="w-4 h-4" />}
-                </Button>
-              )}
-              {step === ONBOARDING_STEP_NAMES.length && (
-                <Button onClick={handleFinish} className="gap-2" disabled={navigationDisabled}>
-                  {isSaving ? t('common.loading') : t('onboarding.finish')}
-                </Button>
+                </>
+              ) : (
+                <>
+                  <div className="flex gap-2">
+                    {isReplay && (
+                      <Button onClick={handleExitReplay} variant="text" disabled={navigationDisabled}>
+                        {t('common.cancel')}
+                      </Button>
+                    )}
+                    {step > 1 && (
+                      <Button onClick={handleBack} variant="text" className="gap-2" disabled={navigationDisabled}>
+                        <HiArrowLeft className="w-4 h-4" />
+                        {t('common.back')}
+                      </Button>
+                    )}
+                  </div>
+                  {step < ONBOARDING_STEP_NAMES.length && (
+                    <Button onClick={handleNext} className="gap-2" disabled={navigationDisabled}>
+                      {isNavigating ? t('common.loading') : canSkipStep ? t('onboarding.skipForNow') : t('common.next')}
+                      {!isNavigating && <HiArrowRight className="w-4 h-4" />}
+                    </Button>
+                  )}
+                  {step === ONBOARDING_STEP_NAMES.length && (
+                    <Button onClick={handleFinish} className="gap-2" disabled={navigationDisabled}>
+                      {isSaving ? t('common.loading') : t('onboarding.finish')}
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           </div>
