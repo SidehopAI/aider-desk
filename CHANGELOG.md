@@ -14,6 +14,7 @@
 - removed gpt-tokenizer dependency and switched token estimation to a UTF-8 byte-length heuristic to reduce idle memory
 - added extension execution engines for running external agents through custom modes and providers, with support for streaming, cancellation, and conversation history
 - fixed `config.json` corruption on nearly-full disks when `conf`/`atomically` performed a partial write that silently truncated the file
+- added API type setting (Chat Completions or Responses API) to the OpenAI and OpenAI Compatible providers, configurable per provider profile and per model override
 
 ## [0.97.0]
 

@@ -494,7 +494,11 @@
     "useWebSearch": "Use Web Search",
     "useWebSearchTooltip": "When enabled, the model will use OpenAI's web search tool to access current information from the internet.",
     "storeResponses": "Store responses",
-    "storeResponsesTooltip": "When enabled, OpenAI stores responses server-side and conversations reference them by ID when resuming. Disable this if your OpenAI organization uses Zero Data Retention (ZDR) — stored items are not persisted for ZDR organizations and resuming tasks would fail with 'Item with id not found'. When disabled, requests run in stateless mode and reasoning is replayed via encrypted content instead."
+    "storeResponsesTooltip": "When enabled, OpenAI stores responses server-side and conversations reference them by ID when resuming. Disable this if your OpenAI organization uses Zero Data Retention (ZDR) — stored items are not persisted for ZDR organizations and resuming tasks would fail with 'Item with id not found'. When disabled, requests run in stateless mode and reasoning is replayed via encrypted content instead.",
+    "apiType": "API Type",
+    "apiTypeTooltip": "Selects which API endpoint is used for requests: Chat Completions or the Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "Base URL",

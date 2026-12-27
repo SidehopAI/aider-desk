@@ -1,5 +1,5 @@
 import { createOpenAI } from '@ai-sdk/openai';
-import { DEFAULT_VOICE_SYSTEM_INSTRUCTIONS, isOpenAiProvider, LlmProvider, OpenAiProvider, OpenAiVoiceModel } from '@common/agent';
+import { DEFAULT_VOICE_SYSTEM_INSTRUCTIONS, isOpenAiProvider, LlmProvider, OpenAiApiType, OpenAiProvider, OpenAiVoiceModel } from '@common/agent';
 import { Reasoning, Model, ProviderProfile, ReasoningEffort, SettingsData, VoiceSession } from '@common/types';
 
 import type { LanguageModel, ToolSet } from 'ai';
@@ -117,7 +117,10 @@ export const createOpenAiLlm = (profile: ProviderProfile, model: Model, settings
     headers: profile.headers,
   });
 
-  return openAIProvider(model.id);
+  const providerOverrides = model.providerOverrides as Partial<OpenAiProvider> | undefined;
+  const apiType = providerOverrides?.apiType ?? provider.apiType;
+
+  return apiType === OpenAiApiType.ChatCompletions ? openAIProvider.chat(model.id) : openAIProvider.responses(model.id);
 };
 
 // === Configuration Helper Functions ===

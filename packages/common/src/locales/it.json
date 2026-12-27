@@ -494,7 +494,11 @@
     "useWebSearch": "Usa ricerca web",
     "useWebSearchTooltip": "Quando abilitato, il modello utilizzerà lo strumento di ricerca web di OpenAI per accedere a informazioni aggiornate da Internet.",
     "storeResponses": "Archivia le risposte",
-    "storeResponsesTooltip": "Quando abilitato, OpenAI memorizza le risposte lato server e le conversazioni le richiamano tramite ID alla ripresa. Disabilita questa opzione se la tua organizzazione OpenAI utilizza Zero Data Retention (ZDR): gli elementi archiviati non vengono persistiti per le organizzazioni ZDR e la ripresa dei compiti fallirebbe con 'Elemento con id non trovato'. Quando disabilitato, le richieste vengono eseguite in modalità stateless e il ragionamento viene riproposto tramite contenuti crittografati."
+    "storeResponsesTooltip": "Quando abilitato, OpenAI memorizza le risposte lato server e le conversazioni le richiamano tramite ID alla ripresa. Disabilita questa opzione se la tua organizzazione OpenAI utilizza Zero Data Retention (ZDR): gli elementi archiviati non vengono persistiti per le organizzazioni ZDR e la ripresa dei compiti fallirebbe con 'Elemento con id non trovato'. Quando disabilitato, le richieste vengono eseguite in modalità stateless e il ragionamento viene riproposto tramite contenuti crittografati.",
+    "apiType": "Tipo di API",
+    "apiTypeTooltip": "Seleziona quale endpoint API viene utilizzato per le richieste: Chat Completions o la Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "URL di base",

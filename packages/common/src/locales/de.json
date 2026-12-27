@@ -494,7 +494,11 @@
     "useWebSearch": "Websuche verwenden",
     "useWebSearchTooltip": "Wenn aktiviert, verwendet das Modell das Websuche-Werkzeug von OpenAI, um aktuelle Informationen aus dem Internet abzurufen.",
     "storeResponses": "Antworten speichern",
-    "storeResponsesTooltip": "Wenn aktiviert, speichert OpenAI Antworten serverseitig, und Konversationen referenzieren sie beim Fortsetzen über die ID. Deaktivieren Sie dies, wenn Ihre OpenAI-Organisation Zero Data Retention (ZDR) verwendet — gespeicherte Elemente werden für ZDR-Organisationen nicht persistiert, und das Fortsetzen von Aufgaben würde mit 'Item with id not found' fehlschlagen. Wenn deaktiviert, laufen Anfragen im zustandslosen Modus, und Reasoning wird stattdessen über verschlüsselten Inhalt wiedergegeben."
+    "storeResponsesTooltip": "Wenn aktiviert, speichert OpenAI Antworten serverseitig, und Konversationen referenzieren sie beim Fortsetzen über die ID. Deaktivieren Sie dies, wenn Ihre OpenAI-Organisation Zero Data Retention (ZDR) verwendet — gespeicherte Elemente werden für ZDR-Organisationen nicht persistiert, und das Fortsetzen von Aufgaben würde mit 'Item with id not found' fehlschlagen. Wenn deaktiviert, laufen Anfragen im zustandslosen Modus, und Reasoning wird stattdessen über verschlüsselten Inhalt wiedergegeben.",
+    "apiType": "API-Typ",
+    "apiTypeTooltip": "Wählt aus, welcher API-Endpunkt für Anfragen verwendet wird: Chat Completions oder die Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "Basis-URL",

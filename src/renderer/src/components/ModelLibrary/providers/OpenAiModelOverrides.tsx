@@ -24,6 +24,7 @@ export const OpenAiModelOverrides = ({ provider, overrides, onChange }: Props) =
       reasoningEffort: updatedProvider.reasoningEffort,
       useWebSearch: updatedProvider.useWebSearch,
       store: updatedProvider.store,
+      apiType: updatedProvider.apiType,
       disableToolCallStreaming: updatedProvider.disableToolCallStreaming,
     };
 
