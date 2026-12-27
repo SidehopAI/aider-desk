@@ -129,7 +129,34 @@ if (existsSync(ROOT_PATCHES_DIR)) {
     return base.split('+')[0];
   };
 
+  // Include patches for transitive dependencies too (e.g. atomically used by conf).
+  // Resolve the full dependency closure using the root lockfile: patches must match the
+  // exact installed version, which npm resolves from the lockfile.
+  const lock = JSON.parse(readFileSync(resolve(ROOT, 'package-lock.json'), 'utf8'));
+  const lockPackages = lock.packages ?? {};
+  const dependenciesOf = (names) => {
+    const deps = new Set();
+    for (const name of names) {
+      const entry = lockPackages[`node_modules/${name}`];
+      if (entry?.dependencies) {
+        for (const dep of Object.keys(entry.dependencies)) {
+          deps.add(dep);
+        }
+      }
+    }
+    return deps;
+  };
+
   const depNames = new Set(Object.keys(pkgJson.dependencies));
+  let frontier = new Set(depNames);
+  while (frontier.size > 0) {
+    const next = dependenciesOf(frontier);
+    frontier = new Set([...next].filter((name) => !depNames.has(name)));
+    for (const name of frontier) {
+      depNames.add(name);
+    }
+  }
+
   const matchingPatches = patchFiles.filter(f => depNames.has(extractPkgName(f)));
 
   if (matchingPatches.length > 0) {

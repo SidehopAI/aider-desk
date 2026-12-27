@@ -13,6 +13,7 @@
 - improved the built-in create-extension skill to recognize everyday requests for reusable project actions and commands without extension terminology, guide scope selection, code review and validation before installation, and include a tested `/show-title` single-file command template
 - removed gpt-tokenizer dependency and switched token estimation to a UTF-8 byte-length heuristic to reduce idle memory
 - added extension execution engines for running external agents through custom modes and providers, with support for streaming, cancellation, and conversation history
+- fixed `config.json` corruption on nearly-full disks when `conf`/`atomically` performed a partial write that silently truncated the file
 
 ## [0.97.0]
 
