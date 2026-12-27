@@ -105,6 +105,7 @@ export interface TaskGitStatusUpdatedData {
 }
 
 export interface ModeDefinition {
+  executionEngine?: string;
   name: Mode;
   label: string;
   description?: string;
@@ -979,6 +980,8 @@ export interface SettingsData {
 }
 
 export interface ProviderProfile {
+  executionEngine?: string;
+  engineOnly?: boolean;
   id: string;
   name?: string;
   provider: LlmProvider;

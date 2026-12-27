@@ -1237,12 +1237,12 @@ export class Task {
         const profile = await this.getTaskAgentProfile();
         logger.debug('AgentProfile:', profile);
 
-        if (!profile) {
+        if (!profile && !this.extensionManager.getExecutionMode(this.project, mode)) {
           await revertEarlyInProgress();
           throw new Error('No active Agent profile found');
         }
 
-        if (!this.task.agentProfileId) {
+        if (profile && !this.task.agentProfileId) {
           await this.saveTask({ agentProfileId: profile.id });
         }
 
@@ -1495,7 +1495,7 @@ export class Task {
   }
 
   public async runPromptInAgent(
-    profile: AgentProfile,
+    profile: AgentProfile | null,
     mode: Mode,
     prompt: string | null,
     promptContext: PromptContext = { id: uuidv4() },
@@ -1535,8 +1535,8 @@ export class Task {
       name: this.task.name || this.getTaskNameFromPrompt(prompt || ''),
       startedAt: new Date().toISOString(),
       state: DefaultTaskState.InProgress,
-      provider: this.task.provider || profile.provider,
-      model: this.task.model || profile.model,
+      provider: this.task.provider || profile?.provider,
+      model: this.task.model || profile?.model,
     });
 
     // reset smart compaction level on agent start

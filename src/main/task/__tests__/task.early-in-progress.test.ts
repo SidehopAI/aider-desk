@@ -54,7 +54,7 @@ const createFakeTask = (state: TaskData['state'] = DefaultTaskState.ReadyForRevi
     addUserMessage: vi.fn(),
     addLogMessage,
     telemetryManager: { captureRunPrompt: vi.fn(async () => undefined) },
-    extensionManager: { dispatchEvent: vi.fn(async (_name: string, event: Record<string, unknown>) => event) },
+    extensionManager: { getExecutionMode: vi.fn(), dispatchEvent: vi.fn(async (_name: string, event: Record<string, unknown>) => event) },
     sendRequestContextInfo: vi.fn(),
     sendTaskGitStatusUpdated: vi.fn(),
     sendUpdatedFilesUpdated: vi.fn(),
@@ -142,6 +142,19 @@ describe('runPrompt early InProgress state', () => {
 
     expect(mocks.saveTask).toHaveBeenNthCalledWith(1, { state: DefaultTaskState.InProgress });
     expect(mocks.saveTask).toHaveBeenNthCalledWith(2, { state: DefaultTaskState.ReadyForReview });
+  });
+
+  it('runs an engine-backed mode without a native profile', async () => {
+    const { fake, mocks } = createFakeTask();
+    mocks.getTaskAgentProfile.mockResolvedValue(null);
+    vi.mocked(fake['extensionManager'].getExecutionMode).mockReturnValue({
+      extensionId: 'owner',
+      extensionName: 'Owner',
+      mode: { name: 'custom', label: 'Custom', executionEngine: 'runner' },
+    });
+    await Task.prototype.runPrompt.call(fake, 'Hello', 'custom', false, 'user-1', false);
+    expect(mocks.runPromptInAgent.mock.calls[0].slice(0, 3)).toEqual([null, 'custom', 'Hello']);
+    expect(mocks.runPromptInAider).not.toHaveBeenCalled();
   });
 
   it('does not revert when the task was interrupted during setup', async () => {

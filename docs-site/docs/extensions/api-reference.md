@@ -17,6 +17,7 @@ interface Extension {
 
   getCommands?(context: ExtensionContext): CommandDefinition[];
   getModes?(context: ExtensionContext): ModeDefinition[];
+  getExecutionEngines?(context: ExtensionContext): ExecutionEngineDefinition[];
   getAgents?(context: ExtensionContext): AgentProfile[];
 
   // Providers
@@ -278,6 +279,8 @@ Extensions receive full messages before REST/MCP filtering. To inspect or change
 
 Manual `/skill:<name> [prompt]` commands reach `onAgentStarted` with the prefix stripped from `event.prompt` and the requested name in `event.skillsToActivate`. A skill-only command receives an execution prompt. Activation has not yet occurred: the normal core loop persists the user message and then activates requested skills **after** this hook.
 
+For new integrations, use [execution engines](#executionenginedefinition). The host supplies newly activated skills in `request.activatedSkills` and previous activations in `request.contextMessages`. Do not activate them again.
+
 If your extension runs its own agent inside `onAgentStarted` and returns `blocked: true`, it bypasses those core steps. Persist the user context message with `addContextMessage()` first, then await `activateSkill()` for each requested name before sending to the external agent. Forward the returned tool-result content to that agent (for example, as skill blocks prepended to its prompt), while keeping the persisted user message plain. If activation returns `null`, reuse the existing activation content when needed; do not assume every requested skill will produce new messages. Searching only `event.contextMessages` cannot find newly requested activations.
 
 Extensions that leave execution to the normal core loop should let it handle activation; they may return an updated `skillsToActivate` list, including an empty list to clear requests. This API requires an updated AiderDesk main process; extension hot reload alone cannot add it to an older host.
@@ -412,6 +415,7 @@ Define custom chat modes.
 
 ```typescript
 interface ModeDefinition {
+  executionEngine?: string; // Engine ID within this extension
   name: Mode;           // Mode identifier
   label: string;        // Display name
   description?: string; // Optional description
@@ -429,6 +433,35 @@ const planMode: ModeDefinition = {
   icon: 'FiClipboard',
 };
 ```
+
+## ExecutionEngineDefinition
+
+Use `getExecutionEngines()` when your extension owns the agent loop. Use an ordinary provider when AiderDesk should drive a model through the AI SDK. Use event hooks to modify a run without replacing it.
+
+```typescript
+getModes(): ModeDefinition[] {
+  return [{ name: 'external', label: 'External', executionEngine: 'runner' }];
+}
+
+getExecutionEngines(): ExecutionEngineDefinition[] {
+  return [{
+    id: 'runner',
+    name: 'External runner',
+    execute: async (request, context) => {
+      const reply = await this.runExternalAgent(request.prompt, request.signal);
+      const id = crypto.randomUUID();
+      await context.task.addResponseMessage({ id, content: reply, finished: true });
+      return { status: 'completed', messages: [{ id, role: 'assistant', content: reply }] };
+    },
+  }];
+}
+```
+
+- **Routing:** A custom mode can select an engine even without a native profile. Otherwise the selected provider can specify `executionEngine` (see `cursor-sdk`). Both references are local to the declaring extension. A mode takes precedence, but cannot use another engine's engine-only provider. A missing or ambiguous engine fails the run. Without a binding the native loop runs as before.
+- **Input:** `ExecutionRequest` includes `id`, `mode`, `prompt` (`null` for continuation), `promptContext`, `contextMessages`, `contextFiles`, `activatedSkills`, `autonomyMode` and `signal`. `agentProfile`, `providerProfile`, `model`, `systemPrompt` and `images` are optional. With a profile and provider, `onAgentStarted` still runs before routing and can block or modify the request.
+- **Output:** Use `context.task` to stream UI updates, not to append history. The host records the prompt and requested skills. Return only new `ContextMessage` objects in order. To save finalized messages before completion, await `context.publishMessage(message)` in order. Repeating their IDs in the result does not duplicate them. Results reach `onAgentFinished` and the caller. Engines manage their own external session recovery rather than using native step checkpoints.
+- **Termination:** Observe `request.signal`, cancel the underlying work, drain pending callbacks and release resources. Return `{ status: 'interrupted', messages }` on cancellation or `{ status: 'failed', messages, error }` on failure. Redact secrets from errors. Do not return `blocked: true` or intercept `onInterrupted` to implement execution.
+- **Permissions:** Before executing a controllable tool, call `context.requestApproval(toolName, input, text, subject?)` and respect the returned `[approved, reason]`. This checks the active profile and rejects requests without an applicable policy. It does not intercept tools executed internally by an SDK. Document any external approval behavior. The full extension context is available as `context.extension`.
 
 ## UIComponentDefinition
 
@@ -664,6 +697,7 @@ Defines a custom LLM provider that an extension can register. Provider configura
 
 ```typescript
 interface ProviderDefinition {
+  executionEngine?: string;
   id: string;
   name: string;
   provider: { name: string; [key: string]: unknown };
@@ -684,7 +718,7 @@ interface ProviderDefinition {
 
 ## ExtensionProviderStrategy
 
-The strategy implementation for a custom LLM provider. Only `createLlm` and `loadModels` are required — all other methods are optional and will use built-in defaults when omitted.
+Providers must supply `loadModels`. Only a provider with an `executionEngine` may omit `createLlm`. Such an engine-only provider cannot perform direct model calls. Configure a separate model for auxiliary jobs such as task naming and compaction.
 
 ```typescript
 interface ExtensionProviderStrategy {
@@ -717,7 +751,7 @@ interface ExtensionProviderStrategy {
 
 | Method | Required | Description |
 |--------|----------|-------------|
-| `createLlm(profile, model, settings, projectDir, toolSet?, systemPrompt?, providerMetadata?, tlsRegistrar?, sessionId?, approveTool?)` | Yes | Create and return an LLM instance for the given model. The returned type depends on the AI SDK provider being used. `toolSet` contains available tools, `systemPrompt` is the agent's system prompt, and `providerMetadata` carries state from previous provider calls. `tlsRegistrar` supports scoped TLS policies, `sessionId` identifies the AiderDesk task (not a native provider session), and `approveTool` checks policy for externally executed tools without executing them. |
+| `createLlm(profile, model, settings, projectDir, toolSet?, systemPrompt?, providerMetadata?, tlsRegistrar?, sessionId?, approveTool?)` | Unless engine-backed | Create and return an LLM instance for the given model. The returned type depends on the AI SDK provider being used. `toolSet` contains available tools, `systemPrompt` is the agent's system prompt, and `providerMetadata` carries state from previous provider calls. `tlsRegistrar` supports scoped TLS policies, `sessionId` identifies the AiderDesk task (not a native provider session), and `approveTool` checks policy for externally executed tools without executing them. |
 | `loadModels(profile, settings, tlsRegistrar?)` | Yes | Load available models for this provider. Returns a `LoadModelsResponse`. |
 | `getAiderMapping(provider, modelId, settings, projectDir)` | No | Return Aider environment variable mappings for the given model (e.g., API keys, base URLs). |
 | `getUsageReport(task, provider, model, usage, providerMetadata?)` | No | Compute and return a usage report with token counts and cost information. |

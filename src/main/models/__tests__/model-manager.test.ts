@@ -149,6 +149,21 @@ describe('ModelManager - getUsageReport', () => {
     expect(zaiPlanProviderStrategy.getUsageReport).toHaveBeenCalledWith(task, zaiProfile, loadedModel, usage, undefined);
   });
 
+  it('registers engine-only providers for routing and rejects direct model calls', () => {
+    const manager = createManager();
+    const provider = {
+      id: 'external-test',
+      name: 'External Test',
+      provider: { name: 'external-test' },
+      executionEngine: 'runner',
+      strategy: { loadModels: vi.fn().mockResolvedValue({ success: true, models: [] }) },
+    };
+    manager.registerExtensionProviders([{ extensionId: 'owner', extensionName: 'Test', provider }]);
+    const [profile] = manager.getExtensionProviderProfiles();
+    expect(profile).toMatchObject({ extensionId: 'owner', executionEngine: 'runner', engineOnly: true });
+    expect(() => manager.createLlm(profile, { id: 'auto', providerId: profile.id }, {} as SettingsData, '/workspace')).toThrow('not direct model calls');
+  });
+
   it('forwards provider tool approvals through the extension strategy wrapper', async () => {
     const manager = createManager();
     const createLlm = vi.fn().mockReturnValue('test-model');

@@ -134,6 +134,7 @@ const createHarness = ({
 
   const stepFinishedEvents: AgentStepFinishedEvent[] = [];
   const extensionManager = {
+    getExecutionMode: vi.fn(),
     dispatchEvent: vi.fn(async (eventName: string, event: Record<string, unknown>) => {
       if (eventName === 'onAgentStarted' && onAgentStarted) {
         return { ...event, ...onAgentStarted(event) };

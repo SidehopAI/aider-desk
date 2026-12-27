@@ -44,6 +44,7 @@ import type {
   Extension,
   ExtensionContext,
   ExtensionToolOrigin,
+  ExecutionEngineDefinition,
   FilesAddedEvent,
   FilesDroppedEvent,
   HandleApprovalEvent,
@@ -1453,6 +1454,30 @@ export class ExtensionManager {
   getAgentById(agentId: string, project?: Project): RegisteredAgent | undefined {
     const agents = this.getAgents(project);
     return agents.find((a) => a.agent.id === agentId);
+  }
+
+  getExecutionMode(project: Project, mode: string): RegisteredMode | undefined {
+    if (mode === 'agent' || mode === 'subagent' || mode === 'compact-conversation') {
+      return undefined;
+    }
+    const registered = this.getModes(project).find((entry) => entry.mode.name === mode);
+    return registered?.mode.executionEngine !== undefined ? registered : undefined;
+  }
+
+  resolveExecutionEngine(task: Task, extensionId: string | undefined, engineId: string): { engine: ExecutionEngineDefinition; extension: ExtensionContext } {
+    const owners = this.filterEnabledExtensions(this.registry.getExtensions(task.project.baseDir)).filter(
+      (entry) => entry.initialized && entry.id === extensionId,
+    );
+    if (owners.length !== 1 || !engineId) {
+      throw new Error(`Execution engine '${engineId}' has no unique enabled owner in this project.`);
+    }
+    const [owner] = owners;
+    const extension = this.createContext(owner.id, owner.metadata.name, task.project, task);
+    const engines = owner.instance.getExecutionEngines?.(extension)?.filter((engine) => engine.id === engineId);
+    if (engines?.length !== 1 || typeof engines[0].execute !== 'function') {
+      throw new Error(`Execution engine '${engineId}' is missing or invalid in '${owner.metadata.name}'.`);
+    }
+    return { engine: engines[0], extension };
   }
 
   getModes(project?: Project): RegisteredMode[] {

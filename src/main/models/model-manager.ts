@@ -1051,10 +1051,23 @@ export class ModelManager {
 
       this.providerRegistry[provider.provider.name] = {
         ...provider.strategy,
-        createLlm: (profile, model, settings, projectDir, toolSet, systemPrompt, providerMetadata, tlsRegistrar, sessionId, approveTool) =>
-          provider.strategy.createLlm(profile, model, settings, projectDir, toolSet, systemPrompt, providerMetadata, tlsRegistrar, sessionId, approveTool) as
-            | LanguageModel
-            | Promise<LanguageModel>,
+        createLlm: (profile, model, settings, projectDir, toolSet, systemPrompt, providerMetadata, tlsRegistrar, sessionId, approveTool) => {
+          if (!provider.strategy.createLlm) {
+            throw new Error(`Provider '${provider.name}' only supports agent execution, not direct model calls.`);
+          }
+          return provider.strategy.createLlm(
+            profile,
+            model,
+            settings,
+            projectDir,
+            toolSet,
+            systemPrompt,
+            providerMetadata,
+            tlsRegistrar,
+            sessionId,
+            approveTool,
+          ) as LanguageModel | Promise<LanguageModel>;
+        },
         getUsageReport: provider.strategy.getUsageReport || getDefaultUsageReport,
         getProviderOptions: provider.strategy.getProviderOptions
           ? (_provider, model, reasoning) => provider.strategy.getProviderOptions!(model, reasoning)
@@ -1081,6 +1094,7 @@ export class ModelManager {
         provider: provider.provider as LlmProvider,
         headers: provider.headers,
         extensionId: registered.extensionId,
+        ...(provider.executionEngine && { executionEngine: provider.executionEngine, engineOnly: !provider.strategy.createLlm }),
       };
 
       logger.info(`Registering extension provider: ${profile.name} (ID: ${profile.id}) from extension ${registered.extensionId}`);

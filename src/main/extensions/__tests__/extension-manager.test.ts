@@ -149,6 +149,40 @@ describe('ExtensionManager', () => {
     vi.restoreAllMocks();
   });
 
+  describe('execution engine registration', () => {
+    const project = { baseDir: '/project' } as Project;
+    const task = { project, task: { id: 'task' } } as Task;
+    const engine = { id: 'runner', name: 'Runner', execute: vi.fn() };
+    const owner = {
+      id: 'extension',
+      initialized: true,
+      metadata: { name: 'Test' },
+      instance: {
+        getModes: () => [{ name: 'custom', label: 'Custom', executionEngine: engine.id }],
+        getExecutionEngines: () => [engine],
+      },
+    };
+
+    it('resolves a mode and task-scoped engine from its declaring extension only', () => {
+      const registry = mockRegistry as ExtensionRegistry;
+      registry.getExtensions = vi.fn().mockReturnValue([{ ...owner, id: 'other' }, owner]);
+      const resolved = manager.resolveExecutionEngine(task, owner.id, 'runner');
+      expect(registry.getExtensions).toHaveBeenCalledWith(project.baseDir);
+      expect(resolved.engine).toBe(engine);
+      expect(resolved.extension.getTaskContext()?.data.id).toBe('task');
+      expect(manager.getExecutionMode(project, 'custom')?.mode.executionEngine).toBe(engine.id);
+      expect(manager.getExecutionMode(project, 'agent')).toBeUndefined();
+    });
+
+    it('rejects missing engines and uninitialized owners', () => {
+      const registry = mockRegistry as ExtensionRegistry;
+      registry.getExtensions = vi.fn().mockReturnValue([owner]);
+      expect(() => manager.resolveExecutionEngine(task, owner.id, 'missing')).toThrow('missing or invalid');
+      registry.getExtensions = vi.fn().mockReturnValue([{ ...owner, initialized: false }]);
+      expect(() => manager.resolveExecutionEngine(task, owner.id, 'runner')).toThrow('no unique enabled owner');
+    });
+  });
+
   describe('loadExtensions', () => {
     it('should load extensions from discovered paths during init', async () => {
       // Mock discoverExtensionsFromDir via scanDirectory

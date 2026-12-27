@@ -519,6 +519,7 @@ dismissal, and is portaled to avoid clipping by parent containers.
 />
 ```
 
+- `includeEngineOnly?: boolean` defaults to `false`. Set it to `true` for agent runs that can use execution engines. Selectors for direct LLM calls hide engine-only models and their favorites without removing saved preferences.
 - `models?: Model[]` replaces the core catalog. Only IDs in that array can appear as favorites; `[]` shows no models. Without this prop, unavailable/unknown favorites retain their ordinary core behavior. The supplied array is not mutated.
 - `providers?: ProviderProfile[]` replaces core providers for names and disabled-state lookup. Omit it to use core providers.
 - `selectedModelId?: string | null` uses a provider-qualified ID (`providerId/modelId`); use `null` for an enabled selector with no selection. `undefined` disables the selector button. `onChange(model: Model | null)` receives the selected model, not its ID.
