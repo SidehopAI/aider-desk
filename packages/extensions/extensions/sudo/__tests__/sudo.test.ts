@@ -133,6 +133,80 @@ describe.skipIf(process.platform !== 'linux')('sudo askpass integration without 
     expect(requestInput).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps cached credentials when a non-interactive sudo probe fails and appends guidance to the output', async () => {
+    const extension = new SudoExtension();
+    requestInput.mockResolvedValue({ value: 'remembered', rememberSession: true });
+    await ask((await configure(extension))!.env!);
+    const result = await extension.onToolFinished(
+      {
+        toolName: 'power---bash',
+        toolCallId: 'test',
+        agentProfile: {} as never,
+        input: { command: 'D=/data; sudo -n true; id' },
+        output: { stdout: '', stderr: 'sudo: a password is required', exitCode: 1 },
+      },
+      context,
+    );
+    expect(result?.output).toMatchObject({
+      exitCode: 1,
+      stderr: expect.stringContaining('Re-run the command without the -n flag'),
+    });
+    await ask((await configure(extension))!.env!);
+    expect(requestInput).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not append guidance or clear credentials when the password dialog is declined', async () => {
+    const extension = new SudoExtension();
+    requestInput.mockResolvedValue({ value: 'remembered', rememberSession: true });
+    await ask((await configure(extension))!.env!);
+    const result = await extension.onToolFinished(
+      {
+        toolName: 'power---bash',
+        toolCallId: 'test',
+        agentProfile: {} as never,
+        input: { command: 'sudo id' },
+        output: { stdout: '', stderr: 'sudo: no password was provided', exitCode: 1 },
+      },
+      context,
+    );
+    expect(result).toBeUndefined();
+    await ask((await configure(extension))!.env!);
+    expect(requestInput).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not treat a -n flag of the wrapped command as a non-interactive sudo probe', async () => {
+    const extension = new SudoExtension();
+    const result = await extension.onToolFinished(
+      {
+        toolName: 'power---bash',
+        toolCallId: 'test',
+        agentProfile: {} as never,
+        input: { command: 'sudo grep -n password /etc/shadow' },
+        output: { stdout: '', stderr: 'sudo: no password was provided', exitCode: 1 },
+      },
+      context,
+    );
+    expect(result).toBeUndefined();
+  });
+
+  it('clears cached credentials when sudo rejects the password', async () => {
+    const extension = new SudoExtension();
+    requestInput.mockResolvedValue({ value: 'remembered', rememberSession: true });
+    await ask((await configure(extension))!.env!);
+    await extension.onToolFinished(
+      {
+        toolName: 'power---bash',
+        toolCallId: 'test',
+        agentProfile: {} as never,
+        input: { command: 'sudo id' },
+        output: { stdout: '', stderr: 'sudo: 3 incorrect password attempts', exitCode: 1 },
+      },
+      context,
+    );
+    await ask((await configure(extension))!.env!);
+    expect(requestInput).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps cached credentials when an unrelated bash command fails', async () => {
     const extension = new SudoExtension();
     requestInput.mockResolvedValue({ value: 'remembered', rememberSession: true });
