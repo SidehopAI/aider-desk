@@ -70,7 +70,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/binary-files/icon.png",
       "readme": "binary-files/README.md",
-      "installCount": 80
+      "installCount": 81
     },
     {
       "id": "bmad",
@@ -104,7 +104,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/checkpoints/icon.png",
       "readme": "checkpoints/README.md",
-      "installCount": 86
+      "installCount": 87
     },
     {
       "id": "chunkhound-search",
@@ -573,7 +573,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
       "readme": "plan-mode/README.md",
-      "installCount": 276
+      "installCount": 278
     },
     {
       "id": "plannotator",
@@ -675,7 +675,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/reasoning-selector/icon.png",
       "readme": "reasoning-selector/README.md",
-      "installCount": 291
+      "installCount": 292
     },
     {
       "id": "redact-secrets",
@@ -819,7 +819,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/skill-gallery/icon.png",
       "readme": "skill-gallery/README.md",
-      "installCount": 298
+      "installCount": 299
     },
     {
       "id": "sound-notification",
@@ -888,7 +888,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
       "readme": "tps-counter/README.md",
-      "installCount": 239
+      "installCount": 241
     },
     {
       "id": "tree-sitter-repo-map",
@@ -939,7 +939,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ultrathink/icon.png",
       "readme": "ultrathink/README.md",
-      "installCount": 89
+      "installCount": 90
     },
     {
       "id": "verifier",
@@ -956,7 +956,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/verifier/icon.png",
       "readme": "verifier/README.md",
-      "installCount": 113
+      "installCount": 114
     },
     {
       "id": "wakatime",
