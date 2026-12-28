@@ -36,7 +36,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/agent-browser/icon.png",
       "readme": "agent-browser/README.md",
-      "installCount": 42
+      "installCount": 43
     },
     {
       "id": "auggie-sdk",
@@ -202,7 +202,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/cursor/icon.png",
       "readme": "cursor/README.md",
-      "installCount": 28
+      "installCount": 29
     },
     {
       "id": "cursor-sdk",
@@ -573,7 +573,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
       "readme": "plan-mode/README.md",
-      "installCount": 279
+      "installCount": 280
     },
     {
       "id": "plannotator",
@@ -819,7 +819,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/skill-gallery/icon.png",
       "readme": "skill-gallery/README.md",
-      "installCount": 300
+      "installCount": 301
     },
     {
       "id": "sound-notification",
