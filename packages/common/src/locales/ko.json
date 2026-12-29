@@ -2294,6 +2294,16 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "고정됨",
+      "create": "새 작업 그룹",
+      "edit": "작업 그룹 편집",
+      "move": "그룹으로 이동",
+      "up": "위로 이동",
+      "down": "아래로 이동",
+      "delete": "그룹 삭제",
+      "actions": "{{name}} 그룹 작업"
+    },
     "title": "작업",
     "noTasks": "사용 가능한 작업 없음",
     "deleteTask": "작업 삭제",

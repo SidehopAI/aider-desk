@@ -1,10 +1,10 @@
-import { ReactNode } from 'react';
-import { screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { createRef, ReactNode } from 'react';
+import { screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { BUILT_IN_TASK_STATE_DEFINITIONS } from '@common/task-states';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DefaultTaskState, TaskData } from '@common/types';
 
-import { TaskSidebar } from '../TaskSidebar';
+import { TaskSidebar, TaskSidebarRef } from '../TaskSidebar';
 
 import { useTaskStatesStore } from '@/stores/taskStatesStore';
 import { render } from '@/__tests__/render';
@@ -121,6 +121,109 @@ describe('TaskSidebar', () => {
 
     expect(screen.getByText('Task 1')).toBeInTheDocument();
     expect(screen.getByText('Task 2')).toBeInTheDocument();
+  });
+
+  describe('custom task groups', () => {
+    const group = { id: 'work', name: 'Work', color: '#ff4455', collapsed: false, taskIds: ['task-1'] };
+    beforeEach(() => {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const setup = () => {
+      const ref = createRef<TaskSidebarRef>();
+      const onTaskGroupsChange = vi.fn();
+      const props = {
+        ref,
+        projectDir: '/test/project',
+        tasks: mockTasks,
+        loading: false,
+        showArchived: false,
+        activeTaskId: null,
+        onShowArchivedChange: vi.fn(),
+        onTaskSelect: vi.fn(),
+        isCollapsed: false,
+        onToggleCollapse: vi.fn(),
+        taskGroups: { groups: [group], pinnedCollapsed: false },
+        onTaskGroupsChange,
+        updateTask: vi.fn(),
+      };
+      const view = render(<TaskSidebar {...props} />);
+      const refresh = () => view.rerender(<TaskSidebar {...props} taskGroups={onTaskGroupsChange.mock.lastCall![0]} />);
+      return { ...props, refresh };
+    };
+
+    it('collapses the group and permits dropping another task without reparenting it', () => {
+      const { onTaskGroupsChange, updateTask, refresh } = setup();
+      fireEvent.click(screen.getByRole('button', { name: 'Work' }));
+      refresh();
+      expect(screen.queryByText('Task 1')).not.toBeInTheDocument();
+      const target = screen.getByRole('button', { name: 'Work' });
+      expect(target).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.dragStart(screen.getByText('Task 2').closest('[draggable]')!, { dataTransfer: { setData: vi.fn() } });
+      fireEvent.dragOver(target);
+      fireEvent.drop(target);
+      expect(updateTask).not.toHaveBeenCalled();
+      expect(onTaskGroupsChange).toHaveBeenLastCalledWith({ groups: [{ ...group, collapsed: true, taskIds: ['task-1', 'task-2'] }], pinnedCollapsed: false });
+      refresh();
+      expect(screen.queryByText('Task 2')).not.toBeInTheDocument();
+    });
+
+    it('creates a colored group and moves a task into it through the task menu', () => {
+      const { refresh, onTaskGroupsChange } = setup();
+      fireEvent.click(screen.getByRole('button', { name: 'taskSidebar.groups.create' }));
+      fireEvent.change(screen.getByLabelText('projectTabs.groups.name'), { target: { value: ' Review ' } });
+      fireEvent.change(screen.getByLabelText('projectTabs.groups.color'), { target: { value: '#333399' } });
+      fireEvent.click(screen.getByText('common.save'));
+      refresh();
+      expect(screen.getByRole('button', { name: 'Review' })).toBeInTheDocument();
+      const row = screen.getByText('Task 1').closest<HTMLElement>('[data-task-id]')!;
+      fireEvent.click(within(row).getByRole('button', { name: 'splitButton.moreActions' }));
+      fireEvent.click(screen.getByText('taskSidebar.groups.move'));
+      fireEvent.click(screen.getByText('Review', { selector: 'button' }));
+      expect(onTaskGroupsChange).toHaveBeenLastCalledWith({
+        groups: [
+          { ...group, taskIds: [] },
+          { id: expect.any(String), name: 'Review', color: '#333399', collapsed: false, taskIds: ['task-1'] },
+        ],
+        pinnedCollapsed: false,
+      });
+    });
+
+    it('assigns a multi-selection to a new group and reorders it in keyboard order', async () => {
+      const { refresh, ref, onTaskGroupsChange } = setup();
+      expect(ref.current?.getVisibleTasks().map(({ id }) => id)).toEqual(['task-1', 'task-2']);
+      fireEvent.click(screen.getByText('Task 1'), { ctrlKey: true });
+      fireEvent.click(screen.getByText('Task 2'), { ctrlKey: true });
+      fireEvent.click(screen.getByRole('button', { name: 'taskSidebar.multiselectMode' }));
+      fireEvent.click(screen.getByText('taskSidebar.groups.move'));
+      fireEvent.click(screen.getByText('taskSidebar.groups.create', { selector: 'button' }));
+      fireEvent.change(screen.getByLabelText('projectTabs.groups.name'), { target: { value: 'Review' } });
+      fireEvent.click(screen.getByText('common.save'));
+      refresh();
+      expect(onTaskGroupsChange.mock.lastCall![0].groups[1].taskIds).toEqual(['task-1', 'task-2']);
+      expect(ref.current?.getVisibleTasks().map(({ id }) => id)).toEqual(['task-2', 'task-1']);
+      fireEvent.click(screen.getAllByRole('button', { name: 'taskSidebar.groups.actions' })[1]);
+      fireEvent.click(await screen.findByText('taskSidebar.groups.up'));
+      expect(onTaskGroupsChange.mock.lastCall![0].groups[0].name).toBe('Review');
+    });
+
+    it('deletes only the group, not its tasks', async () => {
+      const { refresh, onTaskGroupsChange } = setup();
+      fireEvent.click(screen.getByRole('button', { name: 'taskSidebar.groups.actions' }));
+      fireEvent.click(await screen.findByText('taskSidebar.groups.delete'));
+      expect(onTaskGroupsChange).toHaveBeenCalledWith({ groups: [], pinnedCollapsed: false });
+      refresh();
+      expect(screen.queryByText('Work')).not.toBeInTheDocument();
+      expect(screen.getByText('Task 1')).toBeInTheDocument();
+    });
   });
 
   it('persists selected state filters across remounts without affecting other projects', () => {

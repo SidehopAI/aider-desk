@@ -2294,6 +2294,16 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Pinned",
+      "create": "New task group",
+      "edit": "Edit task group",
+      "move": "Move to group",
+      "up": "Move up",
+      "down": "Move down",
+      "delete": "Delete group",
+      "actions": "Actions for {{name}}"
+    },
     "title": "Tasks",
     "noTasks": "No tasks available",
     "deleteTask": "Delete task",

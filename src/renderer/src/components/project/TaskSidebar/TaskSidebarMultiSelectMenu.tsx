@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { HiOutlineTrash } from 'react-icons/hi';
 import { FaEllipsisVertical } from 'react-icons/fa6';
 import { BiArchive, BiArchiveIn } from 'react-icons/bi';
-import { RiFlag2Line } from 'react-icons/ri';
+import { RiFlag2Line, RiFolderTransferLine } from 'react-icons/ri';
 import { MdChevronRight } from 'react-icons/md';
 import { createPortal } from 'react-dom';
 import { isManuallySelectableTaskState } from '@common/task-states';
@@ -15,6 +15,7 @@ import { getTaskStateLabel } from '@/components/common/TaskStateChip';
 type Props = {
   hasArchived: boolean;
   definitions: TaskStateDefinition[];
+  onMoveToGroup?: () => void;
   onDelete: () => void;
   onArchive: () => void;
   onUnarchive: () => void;
@@ -29,6 +30,7 @@ type Props = {
 export const TaskSidebarMultiSelectMenu = ({
   hasArchived,
   definitions,
+  onMoveToGroup,
   onDelete,
   onArchive,
   onUnarchive,
@@ -73,6 +75,7 @@ export const TaskSidebarMultiSelectMenu = ({
     <div className="relative flex items-center">
       <div ref={buttonRef}>
         <button
+          aria-label={t('taskSidebar.multiselectMode')}
           className="p-1.5 rounded-md hover:bg-bg-tertiary transition-colors"
           onClick={(e) => {
             e.stopPropagation();
@@ -110,6 +113,15 @@ export const TaskSidebarMultiSelectMenu = ({
               <span className="whitespace-nowrap flex-1">{t('taskSidebar.changeState')}</span>
               <MdChevronRight className={clsx('w-3.5 h-3.5 text-text-muted', isStateSubmenuOpen && 'rotate-90')} />
             </li>
+            {onMoveToGroup && (
+              <li
+                className="flex items-center gap-2 px-2 py-1 text-2xs text-text-primary hover:bg-bg-tertiary cursor-pointer transition-colors"
+                onClick={onMoveToGroup}
+              >
+                <RiFolderTransferLine className="w-4 h-4" />
+                <span>{t('taskSidebar.groups.move')}</span>
+              </li>
+            )}
             {!hasArchived ? (
               <li
                 className="flex items-center gap-2 px-2 py-1 text-2xs text-text-primary hover:bg-bg-tertiary cursor-pointer transition-colors"

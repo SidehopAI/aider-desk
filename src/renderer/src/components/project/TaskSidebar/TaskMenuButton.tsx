@@ -4,7 +4,7 @@ import { MouseEvent, useRef, useState, useLayoutEffect, memo } from 'react';
 import { HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi';
 import { FaEllipsisVertical } from 'react-icons/fa6';
 import { IoLogoMarkdown } from 'react-icons/io';
-import { RiFlag2Line } from 'react-icons/ri';
+import { RiFlag2Line, RiFolderTransferLine } from 'react-icons/ri';
 import { MdImage, MdPushPin, MdChevronRight, MdVerticalAlignTop } from 'react-icons/md';
 import { BiDuplicate, BiArchive, BiArchiveIn, BiCopy } from 'react-icons/bi';
 import { createPortal } from 'react-dom';
@@ -25,6 +25,7 @@ type Props = {
   onDuplicateTask?: () => void;
   onArchiveTask?: () => void;
   onUnarchiveTask?: () => void;
+  onMoveToGroup?: (taskIds: string[]) => void;
   onTogglePin?: () => void;
   onChangeState?: (newState: string) => void;
   onMoveToTop?: () => void;
@@ -42,6 +43,7 @@ export const TaskMenuButton = memo(
     onDuplicateTask,
     onArchiveTask,
     onUnarchiveTask,
+    onMoveToGroup,
     onTogglePin,
     onChangeState,
     onMoveToTop,
@@ -52,7 +54,7 @@ export const TaskMenuButton = memo(
     const isNewTask = !task.createdAt;
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isStateSubmenuOpen, setIsStateSubmenuOpen] = useState(false);
-    const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
+    const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
     const [submenuPosition, setSubmenuPosition] = useState<{ top: number; left: number } | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLDivElement>(null);
@@ -70,8 +72,8 @@ export const TaskMenuButton = memo(
         }
         const rect = buttonRef.current.getBoundingClientRect();
         setMenuPosition({
-          top: rect.bottom + 4,
-          left: rect.right - 170,
+          top: Math.max(4, Math.min(rect.bottom + 4, window.innerHeight - (menuRef.current?.offsetHeight ?? 0) - 4)),
+          left: Math.max(4, rect.right - 170),
         });
       };
 
@@ -157,6 +159,13 @@ export const TaskMenuButton = memo(
       setIsMenuOpen(false);
     };
 
+    const handleMoveToGroup = (event: MouseEvent) => {
+      event.stopPropagation();
+      setIsMenuOpen(false);
+      setIsStateSubmenuOpen(false);
+      onMoveToGroup?.([task.id]);
+    };
+
     const handlePinClick = (e: MouseEvent) => {
       e.stopPropagation();
       onTogglePin?.();
@@ -183,6 +192,7 @@ export const TaskMenuButton = memo(
       <div className={clsx('relative flex items-center', isMenuOpen ? 'flex' : 'w-0 group-hover:w-auto')}>
         <div ref={buttonRef}>
           <button
+            aria-label={t('splitButton.moreActions')}
             className={clsx(
               'transition-opacity p-1.5 rounded-md hover:bg-bg-tertiary text-text-muted hover:text-text-primary',
               !isMenuOpen && 'opacity-0 group-hover:opacity-100',
@@ -196,7 +206,6 @@ export const TaskMenuButton = memo(
           </button>
         </div>
         {isMenuOpen &&
-          menuPosition &&
           createPortal(
             <div
               ref={menuRef}
@@ -205,7 +214,7 @@ export const TaskMenuButton = memo(
                 top: `${menuPosition.top}px`,
                 left: `${menuPosition.left}px`,
               }}
-              className="w-[170px] bg-bg-secondary-light border border-border-default-dark rounded shadow-lg z-[9999]"
+              className="w-[170px] max-h-[calc(100vh-8px)] overflow-y-auto bg-bg-secondary-light border border-border-default-dark rounded shadow-lg z-[9999]"
             >
               <ul className="display-none group-hover:display-block">
                 <li
@@ -222,6 +231,15 @@ export const TaskMenuButton = memo(
                   >
                     <MdPushPin className={clsx('w-4 h-4', isPinned && 'rotate-45')} />
                     <span className="whitespace-nowrap">{isPinned ? t('taskSidebar.unpinTask') : t('taskSidebar.pinTask')}</span>
+                  </li>
+                )}
+                {onMoveToGroup && !isNewTask && (
+                  <li
+                    className="flex items-center gap-2 px-2 py-1 text-2xs text-text-primary hover:bg-bg-tertiary cursor-pointer transition-colors"
+                    onClick={handleMoveToGroup}
+                  >
+                    <RiFolderTransferLine className="w-4 h-4" />
+                    <span>{t('taskSidebar.groups.move')}</span>
                   </li>
                 )}
                 {onCopyAsMarkdown && (

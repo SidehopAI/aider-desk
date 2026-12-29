@@ -12,6 +12,7 @@ import {
   ProjectTabGroup,
   ProjectTabGroupAction,
   ProjectTabLayout,
+  TaskGroupSettings,
   ProjectSettings,
   ProjectStartMode,
   ProviderProfile,
@@ -149,6 +150,7 @@ interface StoreSchema {
   windowState: WindowState;
   openProjects: ProjectData[];
   projectTabGroups?: ProjectTabGroup[];
+  closedTaskGroups?: Record<string, TaskGroupSettings>;
   recentProjects: string[]; // baseDir paths of recently closed projects
   settings: SettingsData;
   providers: ProviderProfile[];
@@ -428,13 +430,21 @@ export class Store {
   }
 
   setOpenProjects(projects: ProjectData[]): void {
-    const groups = this.getProjectTabGroups();
-    const prunedGroups = pruneProjectTabGroups(groups, projects);
-    if (prunedGroups.length !== groups.length || prunedGroups.some((group, index) => group.projectDirs.length !== groups[index].projectDirs.length)) {
-      this.store.set({ openProjects: projects, projectTabGroups: prunedGroups });
-    } else {
-      this.store.set('openProjects', projects);
+    // Project settings normally disappear on close. Keep task organization with its directory across reopen and server restarts.
+    const closedTaskGroups = this.store.get('closedTaskGroups') ?? {};
+    for (const { baseDir, settings } of this.getOpenProjects()) {
+      if (settings.taskGroups?.groups.length) {
+        closedTaskGroups[normalizeBaseDir(baseDir)] = settings.taskGroups;
+      }
     }
+    const openProjects = projects.map((project) => {
+      const dir = normalizeBaseDir(project.baseDir);
+      const taskGroups = closedTaskGroups[dir];
+      delete closedTaskGroups[dir];
+      return taskGroups && !project.settings.taskGroups ? { ...project, settings: { ...project.settings, taskGroups } } : project;
+    });
+    const projectTabGroups = pruneProjectTabGroups(this.getProjectTabGroups(), projects);
+    this.store.set({ openProjects, projectTabGroups, closedTaskGroups });
   }
 
   getProjectTabGroups(): ProjectTabGroup[] {

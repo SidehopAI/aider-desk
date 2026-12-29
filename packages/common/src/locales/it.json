@@ -2292,6 +2292,16 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Fissate",
+      "create": "Nuovo gruppo di attività",
+      "edit": "Modifica gruppo di attività",
+      "move": "Sposta nel gruppo",
+      "up": "Sposta su",
+      "down": "Sposta giù",
+      "delete": "Elimina gruppo",
+      "actions": "Azioni per {{name}}"
+    },
     "title": "Compiti",
     "noTasks": "Nessun compito disponibile",
     "deleteTask": "Elimina compito",

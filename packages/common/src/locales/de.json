@@ -2290,6 +2290,16 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Angeheftet",
+      "create": "Neue Aufgabengruppe",
+      "edit": "Aufgabengruppe bearbeiten",
+      "move": "In Gruppe verschieben",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "delete": "Gruppe löschen",
+      "actions": "Aktionen für {{name}}"
+    },
     "title": "Aufgaben",
     "noTasks": "Keine Aufgaben verfügbar",
     "deleteTask": "Aufgabe löschen",

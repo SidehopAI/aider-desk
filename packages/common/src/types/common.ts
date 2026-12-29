@@ -504,6 +504,31 @@ export const AiderSettingsSchema = z.object({
 
 export type AiderSettingsData = z.infer<typeof AiderSettingsSchema>;
 
+export const ProjectTabGroupColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
+
+const GroupDetailsSchema = z.object({
+  name: z.string().trim().min(1).max(64),
+  color: ProjectTabGroupColorSchema,
+});
+
+const TaskGroupSchema = GroupDetailsSchema.extend({
+  id: z.string().min(1),
+  collapsed: z.boolean(),
+  taskIds: z.array(z.string().min(1)),
+});
+
+export type TaskGroup = z.infer<typeof TaskGroupSchema>;
+
+const TaskGroupSettingsSchema = z.object({
+  groups: z.array(TaskGroupSchema).refine((groups) => {
+    const taskIds = groups.flatMap((group) => group.taskIds);
+    return new Set(groups.map((group) => group.id)).size === groups.length && new Set(taskIds).size === taskIds.length;
+  }),
+  pinnedCollapsed: z.boolean(),
+});
+
+export type TaskGroupSettings = z.infer<typeof TaskGroupSettingsSchema>;
+
 export const ProjectSettingsSchema = z.object({
   aider: AiderSettingsSchema.partial().optional(),
   // @deprecated: These properties are deprecated in favor of task-level settings
@@ -521,6 +546,7 @@ export const ProjectSettingsSchema = z.object({
   updatedFilesGroupMode: z.enum(['grouped', 'flat']).default('flat'),
   disabledRuleFiles: z.array(z.string()).default([]),
   disabledSkills: z.array(z.string()).default([]),
+  taskGroups: TaskGroupSettingsSchema.optional(),
   contextSidebarSectionsOrder: z.array(z.string()).default([]),
   contextSidebarSectionsHidden: z.array(z.string()).default([]),
 });
@@ -534,8 +560,6 @@ export interface ProjectData {
 }
 
 export const DEFAULT_PROJECT_TAB_GROUP_COLOR = '#3b82f6';
-
-export const ProjectTabGroupColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 export interface ProjectTabGroup {
   id: string;
@@ -553,17 +577,12 @@ export enum ProjectTabGroupActionType {
   Ungroup = 'ungroup',
 }
 
-const ProjectTabGroupDetailsSchema = z.object({
-  name: z.string().trim().min(1).max(64),
-  color: ProjectTabGroupColorSchema,
-});
-
 const ProjectTabGroupIdSchema = z.string().min(1);
 const ProjectTabGroupProjectDirSchema = z.string().min(1);
 
 export const ProjectTabGroupActionSchema = z.discriminatedUnion('type', [
-  ProjectTabGroupDetailsSchema.extend({ type: z.literal(ProjectTabGroupActionType.Create), projectDir: ProjectTabGroupProjectDirSchema }),
-  ProjectTabGroupDetailsSchema.extend({ type: z.literal(ProjectTabGroupActionType.Edit), groupId: ProjectTabGroupIdSchema }),
+  GroupDetailsSchema.extend({ type: z.literal(ProjectTabGroupActionType.Create), projectDir: ProjectTabGroupProjectDirSchema }),
+  GroupDetailsSchema.extend({ type: z.literal(ProjectTabGroupActionType.Edit), groupId: ProjectTabGroupIdSchema }),
   z.object({ type: z.literal(ProjectTabGroupActionType.Move), projectDir: ProjectTabGroupProjectDirSchema, groupId: ProjectTabGroupIdSchema.nullable() }),
   z.object({ type: z.literal(ProjectTabGroupActionType.SetCollapsed), groupId: ProjectTabGroupIdSchema, collapsed: z.boolean() }),
   z.object({ type: z.literal(ProjectTabGroupActionType.Ungroup), groupId: ProjectTabGroupIdSchema }),

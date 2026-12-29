@@ -2296,6 +2296,16 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Fijadas",
+      "create": "Nuevo grupo de tareas",
+      "edit": "Editar grupo de tareas",
+      "move": "Mover a un grupo",
+      "up": "Subir",
+      "down": "Bajar",
+      "delete": "Eliminar grupo",
+      "actions": "Acciones de {{name}}"
+    },
     "title": "Tareas",
     "noTasks": "No hay tareas",
     "deleteTask": "Eliminar tarea",
