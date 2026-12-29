@@ -1300,8 +1300,6 @@
       "style": "Estilo de mensajes",
       "styleFull": "Completo",
       "styleClean": "Limpio",
-      "fullMessageRendering": "Dibujar todos los mensajes (heredado)",
-      "fullMessageRenderingTooltip": "Dibuja todos los mensajes en el DOM sin virtualización. Puede afectar el rendimiento con historiales de conversación largos.",
       "messageMap": "Mostrar mapa de mensajes"
     },
     "memory": {

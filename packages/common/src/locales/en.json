@@ -1300,8 +1300,6 @@
       "style": "Message style",
       "styleFull": "Full",
       "styleClean": "Clean",
-      "fullMessageRendering": "Use full message rendering (Legacy)",
-      "fullMessageRenderingTooltip": "Renders all messages in the DOM without virtualization. May impact performance with large conversation histories.",
       "messageMap": "Show message map"
     },
     "memory": {

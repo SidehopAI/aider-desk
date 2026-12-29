@@ -1233,8 +1233,6 @@
       "style": "消息样式",
       "styleFull": "完整",
       "styleClean": "简洁",
-      "fullMessageRendering": "使用完整消息渲染（旧版）",
-      "fullMessageRenderingTooltip": "在 DOM 中渲染所有消息而不使用虚拟化。在对话历史较多时可能影响性能。",
       "messageMap": "显示消息地图"
     },
     "memory": {

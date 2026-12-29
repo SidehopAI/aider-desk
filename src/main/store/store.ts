@@ -59,7 +59,6 @@ export const DEFAULT_SETTINGS: SettingsData = {
   theme: 'dark',
   font: 'Sono',
   renderMarkdown: true,
-  fullMessageRendering: false,
   aiderDeskAutoUpdate: true,
   messageViewMode: MessageViewMode.Compact,
   messageStyle: MessageStyle.Full,

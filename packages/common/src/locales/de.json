@@ -1296,8 +1296,6 @@
       "style": "Nachrichtenstil",
       "styleFull": "Vollständig",
       "styleClean": "Schlicht",
-      "fullMessageRendering": "Vollständiges Nachrichten-Rendering verwenden (veraltet)",
-      "fullMessageRenderingTooltip": "Rendert alle Nachrichten im DOM ohne Virtualisierung. Kann die Leistung bei großen Konversationsverläufen beeinträchtigen.",
       "messageMap": "Nachrichtenkarte anzeigen"
     },
     "memory": {

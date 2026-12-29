@@ -250,7 +250,6 @@ describe('TaskView', () => {
     vi.mocked(useSettingsStore).mockImplementation(((selector: (state: unknown) => unknown) =>
       selector({
         settings: {
-          fullMessageRendering: false,
           renderMarkdown: true,
           taskSettings: { contextCompactingThreshold: { percentage: 90, tokens: 100000 } },
         },

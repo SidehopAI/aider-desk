@@ -1299,8 +1299,6 @@
       "style": "메시지 스타일",
       "styleFull": "전체",
       "styleClean": "깔끔하게",
-      "fullMessageRendering": "전체 메시지 렌더링 사용 (레거시)",
-      "fullMessageRenderingTooltip": "가상화 없이 모든 메시지를 DOM에 렌더링합니다. 대화 기록이 많으면 성능에 영향을 줄 수 있습니다.",
       "messageMap": "메시지 맵 표시"
     },
     "memory": {

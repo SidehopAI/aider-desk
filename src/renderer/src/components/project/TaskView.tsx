@@ -29,7 +29,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { useSidebarWidth } from './useSidebarWidth';
 
 import { Tooltip } from '@/components/ui/Tooltip';
-import { Messages, MessagesRef } from '@/components/message/Messages';
 import { VirtualizedMessages, VirtualizedMessagesRef } from '@/components/message/VirtualizedMessages';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useProjectSettings } from '@/contexts/ProjectSettingsContext';
@@ -109,7 +108,6 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     ref,
   ) => {
     const { t } = useTranslation();
-    const fullMessageRendering = useSettingsStore((state) => state.settings?.fullMessageRendering);
     const renderMarkdown = useSettingsStore((state) => state.settings?.renderMarkdown);
     const showTaskStateActions = useSettingsStore((state) => state.settings?.taskSettings?.showTaskStateActions);
     const defaultMode = useSettingsStore((state) => state.settings?.taskSettings?.defaultProjectMode);
@@ -189,7 +187,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     const promptFieldRef = useRef<PromptFieldRef>(null);
     const projectTopBarRef = useRef<TaskBarRef>(null);
     const taskControlBarRef = useRef<TaskControlBarRef>(null);
-    const messagesRef = useRef<MessagesRef | VirtualizedMessagesRef>(null);
+    const messagesRef = useRef<VirtualizedMessagesRef>(null);
     const terminalViewRef = useRef<TerminalViewRef | null>(null);
     const activeAgentProfile = useActiveAgentProfile(task, projectDir);
 
@@ -813,7 +811,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
       });
     }, []);
 
-    const setMessagesRef = useCallback((node: MessagesRef | VirtualizedMessagesRef | null) => {
+    const setMessagesRef = useCallback((node: VirtualizedMessagesRef | null) => {
       messagesRef.current = node;
     }, []);
 
@@ -869,44 +867,24 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
                 />
               ) : (
                 <>
-                  {fullMessageRendering ? (
-                    <Messages
-                      ref={setMessagesRef}
-                      baseDir={projectDir}
-                      taskId={task.id}
-                      inProgress={inProgress}
-                      messages={visibleMessages}
-                      allFiles={allFiles}
-                      renderMarkdown={renderMarkdown!}
-                      onContainerRef={setSearchContainer}
-                      removeMessage={handleRemoveMessage}
-                      removeGroup={handleRemoveGroup}
-                      redoUserPrompt={handleRedoUserPrompt}
-                      editUserMessage={handleEditUserMessage}
-                      onInterrupt={handleInterruptResponse}
-                      onForkFromMessage={handleForkFromMessage}
-                      onRemoveUpToMessage={handleRemoveUpToMessage}
-                    />
-                  ) : (
-                    <VirtualizedMessages
-                      ref={setMessagesRef}
-                      isActive={isActive && isProjectActive}
-                      baseDir={projectDir}
-                      taskId={task.id}
-                      inProgress={inProgress}
-                      messages={visibleMessages}
-                      allFiles={allFiles}
-                      renderMarkdown={renderMarkdown!}
-                      onContainerRef={setSearchContainer}
-                      removeMessage={handleRemoveMessage}
-                      removeGroup={handleRemoveGroup}
-                      redoUserPrompt={handleRedoUserPrompt}
-                      editUserMessage={handleEditUserMessage}
-                      onInterrupt={handleInterruptResponse}
-                      onForkFromMessage={handleForkFromMessage}
-                      onRemoveUpToMessage={handleRemoveUpToMessage}
-                    />
-                  )}
+                  <VirtualizedMessages
+                    ref={setMessagesRef}
+                    isActive={isActive && isProjectActive}
+                    baseDir={projectDir}
+                    taskId={task.id}
+                    inProgress={inProgress}
+                    messages={visibleMessages}
+                    allFiles={allFiles}
+                    renderMarkdown={renderMarkdown!}
+                    onContainerRef={setSearchContainer}
+                    removeMessage={handleRemoveMessage}
+                    removeGroup={handleRemoveGroup}
+                    redoUserPrompt={handleRedoUserPrompt}
+                    editUserMessage={handleEditUserMessage}
+                    onInterrupt={handleInterruptResponse}
+                    onForkFromMessage={handleForkFromMessage}
+                    onRemoveUpToMessage={handleRemoveUpToMessage}
+                  />
                 </>
               )}
             </div>

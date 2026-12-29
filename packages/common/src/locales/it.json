@@ -1296,8 +1296,6 @@
       "style": "Stile dei messaggi",
       "styleFull": "Completo",
       "styleClean": "Pulito",
-      "fullMessageRendering": "Utilizza il rendering completo dei messaggi (Legacy)",
-      "fullMessageRenderingTooltip": "Renderizza tutti i messaggi nel DOM senza virtualizzazione. Potrebbe impattare le prestazioni con cronologie di conversazione lunghe.",
       "messageMap": "Mostra mappa dei messaggi"
     },
     "memory": {
