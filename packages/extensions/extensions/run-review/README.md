@@ -19,6 +19,8 @@ The default **Run review** request combines your configured prompt with concise 
 
 ## Configuration
 
+![Configure review dialog](https://raw.githubusercontent.com/magiksoft/aider-desk/main/packages/extensions/extensions/run-review/screenshot.png)
+
 Use **Run review ▾ → Configure** (or project extension settings) to configure per-project settings:
 
 - **Run review (Default action)**: Non-removable default action with configurable **Agent profile** (defaults to `reviewer`, including project-level profiles), optional **Model** override, and **Prompt or command**.
