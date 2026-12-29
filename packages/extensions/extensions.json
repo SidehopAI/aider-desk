@@ -170,7 +170,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/compaction-studio/icon.png",
       "readme": "compaction-studio/README.md",
-      "installCount": 56
+      "installCount": 57
     },
     {
       "id": "context-autocompletion-words",
@@ -318,7 +318,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/external-skills/icon.png",
       "readme": "external-skills/README.md",
-      "installCount": 137
+      "installCount": 138
     },
     {
       "id": "fff",
@@ -404,7 +404,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/kanban/icon.png",
       "readme": "kanban/README.md",
-      "installCount": 94
+      "installCount": 95
     },
     {
       "id": "learn",
@@ -426,7 +426,7 @@
         "windows"
       ],
       "readme": "learn/README.md",
-      "installCount": 185
+      "installCount": 186
     },
     {
       "id": "legacy-system-prompt",
@@ -573,7 +573,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
       "readme": "plan-mode/README.md",
-      "installCount": 282
+      "installCount": 284
     },
     {
       "id": "plannotator",
@@ -659,7 +659,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/questions/icon.png",
       "readme": "questions/README.md",
-      "installCount": 94
+      "installCount": 95
     },
     {
       "id": "reasoning-selector",
@@ -675,7 +675,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/reasoning-selector/icon.png",
       "readme": "reasoning-selector/README.md",
-      "installCount": 293
+      "installCount": 296
     },
     {
       "id": "redact-secrets",
@@ -819,7 +819,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/skill-gallery/icon.png",
       "readme": "skill-gallery/README.md",
-      "installCount": 302
+      "installCount": 305
     },
     {
       "id": "sound-notification",
@@ -888,7 +888,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
       "readme": "tps-counter/README.md",
-      "installCount": 244
+      "installCount": 245
     },
     {
       "id": "tree-sitter-repo-map",
