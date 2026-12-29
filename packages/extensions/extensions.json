@@ -104,7 +104,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/checkpoints/icon.png",
       "readme": "checkpoints/README.md",
-      "installCount": 88
+      "installCount": 89
     },
     {
       "id": "chunkhound-search",
@@ -625,7 +625,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/protected-paths/icon.png",
       "readme": "protected-paths/README.md",
-      "installCount": 106
+      "installCount": 107
     },
     {
       "id": "providers-quota-extension",
@@ -675,7 +675,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/reasoning-selector/icon.png",
       "readme": "reasoning-selector/README.md",
-      "installCount": 296
+      "installCount": 298
     },
     {
       "id": "redact-secrets",
@@ -888,7 +888,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
       "readme": "tps-counter/README.md",
-      "installCount": 245
+      "installCount": 246
     },
     {
       "id": "tree-sitter-repo-map",
@@ -989,7 +989,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wigolo/icon.png",
       "readme": "wigolo/README.md",
-      "installCount": 113
+      "installCount": 114
     }
   ]
 }
