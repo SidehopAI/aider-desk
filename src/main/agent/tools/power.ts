@@ -31,7 +31,7 @@ import logger from '@/logger';
 import { ensureRipgrepBinary, filterIgnoredFiles, scrapeWeb } from '@/utils';
 import { isAbortError, isFileNotFoundError } from '@/utils/errors';
 import { getShellCommandArgs, getShellInitCommand, getShellPath } from '@/utils/shell';
-import { BoundedOutputAccumulator, expandTilde, readFileContent, truncateToolResult, coerceBoolean } from '@/agent/utils';
+import { BoundedOutputAccumulator, expandTilde, readFileContent, restoreLineEndings, truncateToolResult, coerceBoolean } from '@/agent/utils';
 import { RIPGREP_BINARY_PATH } from '@/constants';
 
 /**
@@ -144,20 +144,25 @@ Do not use escape characters \\ in the string like \\n or \\" and others. Do not
       return withFileLock(absolutePath, async () => {
         try {
           logger.debug('Reading file content:', { absolutePath });
-          let fileContent = await fs.readFile(absolutePath, {
+          const originalContent = await fs.readFile(absolutePath, {
             encoding: 'utf8',
             signal: abortSignal,
           });
           // Normalize Windows line endings to Unix for consistent matching
-          fileContent = fileContent.replace(/\r\n/g, '\n');
+          const fileContent = originalContent.replace(/\r\n/g, '\n');
           let modifiedContent: string;
 
           if (isRegex) {
             const regex = new RegExp(searchTerm, replaceAll ? 'g' : '');
             modifiedContent = fileContent.replace(regex, replacementText);
           } else {
-            const sanitizedSearchTerm = sanitize(searchTerm).replace(/\r\n/g, '\n');
-            const sanitizedReplacementText = sanitize(replacementText);
+            // Sanitize only when the search term is not in the file as given, so that text starting with \ (e.g. LaTeX commands) stays intact
+            const normalizedSearchTerm = searchTerm.replace(/\r\n/g, '\n');
+            const isExactMatch = fileContent.includes(normalizedSearchTerm);
+            // A leading \ followed by a newline is an escape artifact, so it is still removed from the replacement
+            const keepReplacementText = isExactMatch && !/^\\\r?\n/.test(replacementText);
+            const sanitizedSearchTerm = isExactMatch ? normalizedSearchTerm : sanitize(searchTerm).replace(/\r\n/g, '\n');
+            const sanitizedReplacementText = keepReplacementText ? replacementText : sanitize(replacementText);
 
             logger.debug('Sanitized search term:', { sanitizedSearchTerm });
             logger.debug('Sanitized replacement text:', { sanitizedReplacementText });
@@ -180,7 +185,7 @@ Do not use escape characters \\ in the string like \\n or \\" and others. Do not
             return `Warning: Given 'searchTerm' was not found in the file. Content remains the same. ${improveInfo}`;
           }
 
-          await fs.writeFile(absolutePath, modifiedContent, {
+          await fs.writeFile(absolutePath, restoreLineEndings(originalContent, modifiedContent), {
             encoding: 'utf8',
             signal: abortSignal,
           });
