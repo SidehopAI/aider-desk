@@ -59,6 +59,8 @@ jobs:
           restore-keys: extension-catalog-v1-
       - name: Build
         run: npm run build
+        env:
+          POSTHOG_PUBLIC_API_KEY: ${{ secrets.POSTHOG_PUBLIC_API_KEY }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

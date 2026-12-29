@@ -49,6 +49,10 @@ const config: Config = {
   projectName: 'aider-desk',
   trailingSlash: false,
 
+  customFields: {
+    posthogApiKey: process.env.POSTHOG_PUBLIC_API_KEY ?? '',
+  },
+
   onBrokenLinks: 'throw',
 
   // Even if you don't use internationalization, you can use this field to set
