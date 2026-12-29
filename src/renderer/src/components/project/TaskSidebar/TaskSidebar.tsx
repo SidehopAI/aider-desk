@@ -213,6 +213,7 @@ const TaskSidebarComponent = (
   const [bulkArchiveConfirm, setBulkArchiveConfirm] = useState<boolean>(false);
   const multiselectMenuRef = useRef<HTMLDivElement>(null);
   const multiselectButtonRef = useRef<HTMLDivElement>(null);
+  const multiselectSubmenuRef = useRef<HTMLDivElement>(null);
   const lastClickedTaskIdRef = useRef<string | null>(null);
   const selectedArchived = Array.from(selectedTasks).filter((taskId) => tasks.find((task) => task.id === taskId)?.archived);
 
@@ -249,7 +250,7 @@ const TaskSidebarComponent = (
 
   // Handle click outside for multiselect menu
   useClickOutside(
-    [multiselectMenuRef, multiselectButtonRef],
+    [multiselectMenuRef, multiselectButtonRef, multiselectSubmenuRef],
     () => {
       setIsMultiselectMenuOpen(false);
     },
@@ -771,6 +772,18 @@ const TaskSidebarComponent = (
     }
   };
 
+  const handleBulkChangeState = async (newState: string) => {
+    try {
+      if (updateTask) {
+        await Promise.all(Array.from(selectedTasks).map((taskId) => updateTask(taskId, { state: newState })));
+      }
+      handleMultiselectClose();
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Failed to change state:', error);
+    }
+  };
+
   const sidebarContent = (
     <>
       <div className="bg-bg-primary-light border-b border-border-dark-light">
@@ -800,13 +813,16 @@ const TaskSidebarComponent = (
                       </Tooltip>
                       <TaskSidebarMultiSelectMenu
                         hasArchived={Array.from(selectedTasks).some((taskId) => tasks.find((task) => task.id === taskId)?.archived)}
+                        definitions={definitions}
                         onDelete={() => setBulkDeleteConfirm(true)}
                         onArchive={() => setBulkArchiveConfirm(true)}
                         onUnarchive={() => setBulkArchiveConfirm(true)}
+                        onStateChange={handleBulkChangeState}
                         isOpen={isMultiselectMenuOpen}
                         onToggle={() => setIsMultiselectMenuOpen(!isMultiselectMenuOpen)}
                         menuRef={multiselectMenuRef}
                         buttonRef={multiselectButtonRef}
+                        submenuRef={multiselectSubmenuRef}
                       />
                     </div>
                   </>

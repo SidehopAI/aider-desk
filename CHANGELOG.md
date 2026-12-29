@@ -1,5 +1,9 @@
 # Changelog
 
+## [UNRELEASED]
+
+- added batch state change for selected tasks in the task sidebar multiselect menu, with a state submenu that opens outside the sidebar to stay visible at narrow widths
+
 ## [0.98.0]
 
 - streamlined default system prompt, workflow template, important reminders, and skill/memory tool descriptions into concise Markdown to reduce token usage while preserving autonomy-mode planning, memory reminders, and tool behavior
