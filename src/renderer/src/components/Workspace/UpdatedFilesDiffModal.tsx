@@ -94,6 +94,8 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const programmaticScrollRef = useRef(false);
   const isScrollDrivenUpdateRef = useRef(false);
+  const lastCommitPrefillRef = useRef<string | null>(null);
+  const amendRequestIdRef = useRef(0);
 
   // Full file context for the current file (single-file view), loaded on demand via the header button.
   // Tracks which file is expanded so switching files collapses automatically.
@@ -351,6 +353,36 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
     }
   }, [api, baseDir, taskId, selectedFiles]);
 
+  const handleAmendChange = useCallback(
+    (checked: boolean) => {
+      setAmend(checked);
+      const requestId = ++amendRequestIdRef.current;
+      if (!checked) {
+        const prefill = lastCommitPrefillRef.current;
+        if (prefill) {
+          setCommitMessage((prev) => (prev === prefill ? '' : prev));
+          lastCommitPrefillRef.current = null;
+        }
+        return;
+      }
+      void (async () => {
+        try {
+          const status = await api.getTaskGitStatus(baseDir, taskId);
+          const message = status?.lastCommit?.message;
+          if (!message || amendRequestIdRef.current !== requestId) {
+            return;
+          }
+          lastCommitPrefillRef.current = message;
+          setCommitMessage((prev) => (prev.trim() ? prev : message));
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.error('Failed to load last commit message:', error);
+        }
+      })();
+    },
+    [api, baseDir, taskId],
+  );
+
   const handleCommit = useCallback(async () => {
     // Allow empty message only when amending
     if (!commitMessage.trim() && !amend) {
@@ -367,6 +399,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
       );
       setCommitMessage('');
       setAmend(false);
+      lastCommitPrefillRef.current = null;
       setSkipGitHooks(false);
       onClose();
     } catch (error) {
@@ -993,7 +1026,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
 
             <div className="flex items-center justify-between w-full gap-4 flex-wrap gap-y-2">
               <div className="flex items-center gap-4 flex-wrap gap-y-2">
-                <Checkbox checked={amend} onChange={setAmend} label={t('contextFiles.amend')} tooltip={t('contextFiles.amendTooltip')} size="xs" />
+                <Checkbox checked={amend} onChange={handleAmendChange} label={t('contextFiles.amend')} tooltip={t('contextFiles.amendTooltip')} size="xs" />
                 <Checkbox
                   checked={skipGitHooks}
                   onChange={setSkipGitHooks}

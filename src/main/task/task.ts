@@ -5598,14 +5598,18 @@ ${error.stderr}`,
       };
     }
 
-    const rebaseState = await this.gitManager.getRebaseState(taskDir);
-    const uncommittedFiles = await this.gitManager.getUncommittedFiles(taskDir);
+    const [rebaseState, uncommittedFiles, lastCommit] = await Promise.all([
+      this.gitManager.getRebaseState(taskDir),
+      this.gitManager.getUncommittedFiles(taskDir),
+      this.gitManager.getLastCommit(taskDir),
+    ]);
 
     return {
       currentBranch: worktree?.branch || (await this.gitManager.getProjectMainBranch(taskDir).catch(() => '')),
       uncommittedFiles,
       rebaseState,
       worktree: worktreeStatus,
+      lastCommit,
     };
   }
 

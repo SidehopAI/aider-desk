@@ -90,11 +90,17 @@ export interface TaskGitWorktreeStatus {
   };
 }
 
+export interface GitLastCommit {
+  hash: string;
+  message: string;
+}
+
 export interface TaskGitStatus {
   currentBranch: string;
   uncommittedFiles: UncommittedFiles;
   rebaseState: RebaseState;
   worktree?: TaskGitWorktreeStatus;
+  lastCommit?: GitLastCommit;
 }
 
 export interface TaskGitStatusUpdatedData {

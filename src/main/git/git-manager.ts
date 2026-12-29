@@ -17,6 +17,7 @@ import {
   Worktree,
   GitAheadCommits,
   UncommittedFiles,
+  GitLastCommit,
 } from '@common/types';
 // @ts-expect-error istextorbinary library does not provide TypeScript definitions
 import { isBinary } from 'istextorbinary';
@@ -2699,6 +2700,38 @@ export class GitManager {
       count: files.length,
       files: Array.from(new Set(files)),
     };
+  }
+
+  async getLastCommit(worktreePath: string): Promise<GitLastCommit | undefined> {
+    if (!(await this.ensureGitRepository(worktreePath, 'get last commit'))) {
+      return undefined;
+    }
+
+    try {
+      // Use the git root directory to handle monorepo scenarios
+      const { stdout: gitRootOutput } = await execWithShellPath('git rev-parse --show-toplevel', { cwd: worktreePath });
+      const gitRoot = gitRootOutput.trim() || worktreePath;
+
+      // %B returns the full raw message (subject and body, e.g. trailers) — the NUL separator
+      // is safe because git forbids NUL bytes in commit messages
+      const { stdout } = await execWithShellPath(['git', 'log', '-1', '--pretty=format:%H%x00%B'], { cwd: gitRoot });
+      const trimmed = stdout.trim();
+      const separatorIndex = trimmed.indexOf('\0');
+      if (separatorIndex <= 0) {
+        return undefined;
+      }
+      const hash = trimmed.slice(0, separatorIndex);
+      const message = trimmed.slice(separatorIndex + 1).trim();
+      if (!hash || !message) {
+        return undefined;
+      }
+      return { hash, message };
+    } catch (error) {
+      this.rethrowGitProcessError(error);
+      // Repo without any commits yet has no last commit
+      logger.debug('Failed to get last commit:', error);
+      return undefined;
+    }
   }
 
   private parseGitStatusEntries(stdout: string): string[] {
