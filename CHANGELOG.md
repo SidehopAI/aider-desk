@@ -3,6 +3,7 @@
 ## [UNRELEASED]
 
 - added batch state change for selected tasks in the task sidebar multiselect menu, with a state submenu that opens outside the sidebar to stay visible at narrow widths
+- fixed the `file_edit` power tool changing line endings on untouched lines and stripping leading backslashes, which could cause it to edit the wrong text
 
 ## [0.98.0]
 

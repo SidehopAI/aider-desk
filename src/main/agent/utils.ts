@@ -356,46 +356,117 @@ export const safeStringifyToolOutput = (value: unknown, maxChars = TOOL_RESULT_M
   return stringifyWithBudget(value, maxChars).text;
 };
 
-/**
- * Puts the line endings of the original content back after an edit was made on LF-normalized content.
- * Lines outside of the edited range keep their own ending, lines added by the edit get the prevailing one.
- */
-export const restoreLineEndings = (originalContent: string, editedContent: string): string => {
-  if (!originalContent.includes('\r\n')) {
-    return editedContent;
-  }
+type FileEdit = {
+  searchTerm: string;
+  replacementText: string;
+  isRegex: boolean;
+  replaceAll: boolean;
+};
 
-  const originalLines = originalContent.split('\n');
-  const originalTexts = originalLines.map((line) => line.replace(/\r$/, ''));
-  const editedLines = editedContent.replace(/\r\n/g, '\n').split('\n');
-  const lineCountDiff = originalLines.length - editedLines.length;
-  const lastOriginal = originalLines.length - 1;
-  const lastEdited = editedLines.length - 1;
-
-  let unchangedStart = 0;
-  while (unchangedStart < Math.min(lastOriginal, lastEdited) && originalTexts[unchangedStart] === editedLines[unchangedStart]) {
-    unchangedStart++;
-  }
-  const maxUnchangedEnd = Math.min(originalLines.length, editedLines.length) - unchangedStart;
-  let unchangedEnd = 0;
-  while (unchangedEnd < maxUnchangedEnd && originalTexts[lastOriginal - unchangedEnd] === editedLines[lastEdited - unchangedEnd]) {
-    unchangedEnd++;
-  }
-
-  const crlfCount = originalLines.slice(0, lastOriginal).filter((line) => line.endsWith('\r')).length;
-  const isMostlyCrlf = crlfCount * 2 >= lastOriginal;
-
-  const isCrlfLine = (index: number): boolean => {
-    if (lineCountDiff === 0 || index < unchangedStart) {
-      return originalLines[index].endsWith('\r');
+const expandRegexReplacement = (template: string, match: RegExpExecArray): string => {
+  const tokens = match.groups ? /\$(\d{1,2}|[&`'$]|<[^>]*>)/g : /\$(\d{1,2}|[&`'$])/g;
+  return template.replace(tokens, (token, key: string) => {
+    switch (key) {
+      case '$':
+        return '$';
+      case '&':
+        return match[0];
+      case '`':
+        return match.input.slice(0, match.index);
+      case "'":
+        return match.input.slice(match.index + match[0].length);
     }
-    if (index > lastEdited - unchangedEnd) {
-      return originalLines[index + lineCountDiff].endsWith('\r');
+    if (key.startsWith('<')) {
+      return match.groups?.[key.slice(1, -1)] ?? '';
     }
-    return isMostlyCrlf;
+    const group = Number(key);
+    if (group > 0 && group < match.length) {
+      return match[group] ?? '';
+    }
+    // JS treats $12 as $1 followed by 2 if only the first capture exists.
+    const first = Number(key[0]);
+    return key.length === 2 && first > 0 && first < match.length ? (match[first] ?? '') + key[1] : token;
+  });
+};
+
+const formatReplacement = (matched: string, replacement: string, eol: string): string => {
+  if (!replacement.includes('\n')) {
+    return replacement;
+  }
+  const endings = matched.match(/\r?\n/g) ?? [];
+  const lines = replacement.split('\n');
+  const last = lines.pop();
+  if (lines.length === endings.length) {
+    return lines.map((line, i) => line + endings[i]).join('') + last;
+  }
+
+  const before = matched.split(/\r?\n/);
+  let start = 0;
+  while (start < Math.min(endings.length, lines.length) && before[start] === lines[start]) {
+    lines[start] += endings[start];
+    start++;
+  }
+  let end = lines.length;
+  let originalEnd = endings.length;
+  while (end > start && originalEnd > start && before[originalEnd - 1] === lines[end - 1]) {
+    lines[--end] += endings[--originalEnd];
+  }
+  for (let i = start; i < end; i++) {
+    lines[i] += eol;
+  }
+  return lines.join('') + last;
+};
+
+export const applyFileEdit = (original: string, { searchTerm, replacementText, isRegex, replaceAll }: FileEdit): string | undefined => {
+  const normalized = original.replace(/\r\n/g, '\n');
+  const search = searchTerm.replace(/\r\n/g, '\n');
+  const replacement = replacementText.replace(/\r\n/g, '\n');
+  const crlfCount = original.length - normalized.length;
+  const eol = crlfCount && crlfCount * 2 >= (normalized.match(/\n/g)?.length ?? 0) ? '\r\n' : '\n';
+
+  // Matches arrive in order, so each CRLF only needs to be counted once to map offsets back to the original.
+  let skipped = 0;
+  let nextCrlf = original.indexOf('\r\n');
+  const originalOffset = (offset: number) => {
+    while (nextCrlf !== -1 && nextCrlf < offset + skipped) {
+      skipped++;
+      nextCrlf = original.indexOf('\r\n', nextCrlf + 2);
+    }
+    return offset + skipped;
   };
 
-  return editedLines.map((line, index) => (index < lastEdited && isCrlfLine(index) ? `${line}\r` : line)).join('\n');
+  const parts: string[] = [];
+  let cursor = 0;
+  const appendEdit = (index: number, length: number, text: string) => {
+    const start = originalOffset(index);
+    const end = originalOffset(index + length);
+    parts.push(original.slice(cursor, start), crlfCount ? formatReplacement(original.slice(start, end), text, eol) : text);
+    cursor = end;
+  };
+
+  if (isRegex) {
+    for (const match of normalized.matchAll(new RegExp(search, 'g'))) {
+      appendEdit(match.index, match[0].length, expandRegexReplacement(replacement, match));
+      if (!replaceAll) {
+        break;
+      }
+    }
+  } else {
+    let index = normalized.indexOf(search);
+    while (index !== -1) {
+      appendEdit(index, search.length, replacement);
+      if (!replaceAll || index === normalized.length) {
+        break;
+      }
+      index = normalized.indexOf(search, index + Math.max(search.length, 1));
+    }
+  }
+
+  if (!parts.length) {
+    return undefined;
+  }
+  parts.push(original.slice(cursor));
+  return parts.join('');
 };
 
 /**
