@@ -10,6 +10,7 @@
 - added contextual worktree actions at the bottom of the updated files section, suggesting rebase from the base branch, merge and switch to local, squash merge, apply uncommitted changes or revert last merge based on the current worktree state
 - removed the legacy non-virtual message rendering option (`fullMessageRendering` setting); messages are always rendered with the virtualized list, including the readonly task view
 - kept ephemeral agent groups (conflict resolution) visible as their own cards in zen view mode instead of hiding them inside the collapsed activity group
+- fixed stdio MCP servers failing to start when AiderDesk was launched from the macOS Dock and couldn't find `npx`, `uvx`, or other tools on the shell PATH
 
 ## [0.98.0]
 
