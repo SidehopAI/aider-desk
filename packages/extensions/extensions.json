@@ -39,6 +39,22 @@
       "installCount": 46
     },
     {
+      "id": "antigravity-acp",
+      "name": "Antigravity ACP",
+      "description": "Use your signed-in Antigravity CLI as an ACP agent provider",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "antigravity-acp",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/antigravity-acp/icon.png",
+      "readme": "antigravity-acp/README.md",
+      "installCount": 0
+    },
+    {
       "id": "auggie-sdk",
       "name": "Auggie SDK",
       "description": "Integrates the Auggie SDK as an LLM provider using the Augment platform",
