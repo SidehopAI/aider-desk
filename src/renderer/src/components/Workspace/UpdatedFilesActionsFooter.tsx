@@ -78,7 +78,7 @@ export const UpdatedFilesActionsFooter = ({ baseDir, taskId, taskDir, hasLastMer
           actions={secondary}
           size="xs"
           variant="text"
-          color="primary"
+          color="tertiary"
           containerClassName="min-w-0"
           className="min-w-0"
           onClick={primary.onClick}
@@ -87,7 +87,7 @@ export const UpdatedFilesActionsFooter = ({ baseDir, taskId, taskDir, hasLastMer
           {primaryContent}
         </SplitButton>
       ) : (
-        <Button size="xs" variant="text" color="primary" className="min-w-0" onClick={primary.onClick} disabled={disabled}>
+        <Button size="xs" variant="text" color="tertiary" className="min-w-0" onClick={primary.onClick} disabled={disabled}>
           {primaryContent}
         </Button>
       )}
