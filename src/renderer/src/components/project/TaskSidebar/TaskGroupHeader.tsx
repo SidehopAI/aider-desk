@@ -3,21 +3,24 @@ import { clsx } from 'clsx';
 import { DragEvent, MouseEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CgSpinner } from 'react-icons/cg';
-import { HiDotsHorizontal } from 'react-icons/hi';
+import { HiPlus } from 'react-icons/hi';
+import { FaEllipsisVertical } from 'react-icons/fa6';
 import { MdChevronRight, MdPushPin } from 'react-icons/md';
 
 import { TaskGroupControls } from './useTaskGroups';
 
+import { Tooltip } from '@/components/ui/Tooltip';
 import { TaskGroupRow } from '@/utils/task-utils';
 
 type Props = {
   row: TaskGroupRow;
   controls: TaskGroupControls;
   searching: boolean;
+  onCreateTask?: (groupId: string) => void;
   onDropTasks?: (groupId: string) => void;
 };
 
-export const TaskGroupHeader = ({ row, controls, searching, onDropTasks }: Props) => {
+export const TaskGroupHeader = ({ row, controls, searching, onCreateTask, onDropTasks }: Props) => {
   const { t } = useTranslation();
   const { group, count, collapsed, running } = row;
   const [over, setOver] = useState(false);
@@ -32,6 +35,12 @@ export const TaskGroupHeader = ({ row, controls, searching, onDropTasks }: Props
         { label: t('taskSidebar.groups.delete'), run: () => controls.remove(group) },
       ]
     : [];
+  const createLabel = t('taskSidebar.groups.createTask', { name });
+  const handleCreateTask = () => {
+    if (group) {
+      onCreateTask?.(group.id);
+    }
+  };
   const handleToggle = () => controls.toggle(group);
   const handleContextMenu = (event: MouseEvent) => {
     event.preventDefault();
@@ -73,7 +82,6 @@ export const TaskGroupHeader = ({ row, controls, searching, onDropTasks }: Props
         disabled={searching}
         aria-expanded={!collapsed}
         aria-label={name}
-        title={name}
       >
         <MdChevronRight className={clsx('size-4 shrink-0', !collapsed && 'rotate-90')} />
         {group ? (
@@ -83,12 +91,28 @@ export const TaskGroupHeader = ({ row, controls, searching, onDropTasks }: Props
         )}
         <span className="truncate text-text-secondary">{name}</span>
         <span className="text-3xs tabular-nums">{count}</span>
-        {collapsed && running && <CgSpinner className="size-3.5 shrink-0 animate-spin text-accent-primary" aria-label={t('taskState.IN_PROGRESS')} />}
+        {collapsed && running && <CgSpinner className="ml-auto size-4 shrink-0 animate-spin text-text-primary" aria-label={t('taskState.IN_PROGRESS')} />}
       </button>
+      {group && onCreateTask && (
+        <Tooltip content={createLabel}>
+          <button
+            type="button"
+            className="hidden rounded-md p-1 hover:bg-bg-tertiary hover:text-text-primary group-hover:flex group-has-[:focus-visible]:flex"
+            onClick={handleCreateTask}
+            aria-label={createLabel}
+          >
+            <HiPlus className="size-3.5" />
+          </button>
+        </Tooltip>
+      )}
       {group && (
         <Menu>
-          <MenuButton ref={menuRef} className="rounded p-1 hover:bg-bg-tertiary hover:text-text-primary" aria-label={t('taskSidebar.groups.actions', { name })}>
-            <HiDotsHorizontal className="size-4" />
+          <MenuButton
+            ref={menuRef}
+            className="hidden rounded-md p-1 hover:bg-bg-tertiary hover:text-text-primary group-hover:flex group-has-[:focus-visible]:flex data-[open]:flex"
+            aria-label={t('taskSidebar.groups.actions', { name })}
+          >
+            <FaEllipsisVertical className="size-3.5" />
           </MenuButton>
           <MenuItems
             anchor="bottom end"
@@ -102,7 +126,7 @@ export const TaskGroupHeader = ({ row, controls, searching, onDropTasks }: Props
                 as="button"
                 disabled={disabled}
                 onClick={run}
-                className="block w-full rounded px-2 py-1 text-left text-xs text-text-primary data-[focus]:bg-bg-tertiary data-[disabled]:opacity-50"
+                className="block w-full rounded px-2 py-1 text-left text-2xs text-text-primary data-[focus]:bg-bg-tertiary data-[disabled]:opacity-50"
               >
                 {label}
               </MenuItem>

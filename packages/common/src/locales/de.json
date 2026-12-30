@@ -2294,6 +2294,8 @@
       "pinned": "Angeheftet",
       "create": "Neue Aufgabengruppe",
       "edit": "Aufgabengruppe bearbeiten",
+      "createNew": "Neue Gruppe erstellen",
+      "createTask": "Aufgabe in {{name}} erstellen",
       "move": "In Gruppe verschieben",
       "up": "Nach oben",
       "down": "Nach unten",

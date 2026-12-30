@@ -1,7 +1,7 @@
 import { AutonomyMode, InputHistoryData, ProjectStartMode, TaskCreatedData, TaskData, TaskGroupSettings, DefaultTaskState } from '@common/types';
 import { useTranslation } from 'react-i18next';
 import { Activity, startTransition, useCallback, useEffect, useOptimistic, useRef, useState } from 'react';
-import { useLocalStorage } from '@reactuses/core';
+import { useLatest, useLocalStorage } from '@reactuses/core';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { clsx } from 'clsx';
 
@@ -65,6 +65,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   const windowTitleTemplate = useSettingsStore((state) => state.settings?.windowTitleTemplate);
   const settingsLoaded = useSettingsStore((state) => !!state.settings);
   const { projectSettings, saveProjectSettings } = useProjectSettings();
+  const taskGroupsRef = useLatest(projectSettings?.taskGroups);
   const handleTaskGroupsChange = useCallback(
     (taskGroups: TaskGroupSettings) => {
       void saveProjectSettings({ taskGroups });
@@ -156,14 +157,32 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   }, [isProjectActive]);
 
   const createNewTask = useCallback(
-    async (parentId?: string) => {
+    async (parentId?: string, groupId?: string) => {
       if (creatingTaskRef.current || starting || tasksLoading) {
         return;
       }
 
       const targetParentId = parentId || null;
-      const existingNewTask = tasks.find((task) => !task.createdAt && task.parentId === targetParentId);
+      const existingNewTask = tasks.find((task) => {
+        if (task.createdAt || task.parentId !== targetParentId) {
+          return false;
+        }
+        return taskGroupsRef.current?.groups.find((group) => group.taskIds.includes(task.id))?.id === groupId;
+      });
+      const revealInGroup = (taskId: string) => {
+        const settings = taskGroupsRef.current;
+        const target = settings?.groups.find((group) => group.id === groupId);
+        if (!settings || !target || (!target.collapsed && target.taskIds.includes(taskId))) {
+          return;
+        }
+        const taskIds = target.taskIds.includes(taskId) ? target.taskIds : [...target.taskIds, taskId];
+        handleTaskGroupsChange({
+          ...settings,
+          groups: settings.groups.map((group) => (group === target ? { ...group, collapsed: false, taskIds } : group)),
+        });
+      };
       if (existingNewTask) {
+        revealInGroup(existingNewTask.id);
         if (activeTaskId === existingNewTask.id) {
           focusActiveTaskPrompt();
           return;
@@ -177,13 +196,14 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
 
       try {
         const newTask = await api.createNewTask(projectDir, createOptions);
+        revealInGroup(newTask.id);
         activateTask(newTask.id, false, true);
       } catch (error) {
         showErrorNotification(error instanceof Error ? error.message : String(error));
       }
       creatingTaskRef.current = false;
     },
-    [starting, tasksLoading, tasks, api, projectDir, activateTask, activeTaskId, focusActiveTaskPrompt],
+    [starting, tasksLoading, tasks, api, projectDir, activateTask, activeTaskId, focusActiveTaskPrompt, taskGroupsRef, handleTaskGroupsChange],
   );
 
   useHotkeys(

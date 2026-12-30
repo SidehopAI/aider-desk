@@ -137,13 +137,14 @@ describe('TaskSidebar', () => {
     });
     afterEach(() => vi.unstubAllGlobals());
 
-    const setup = () => {
+    const setup = (tasks = mockTasks) => {
       const ref = createRef<TaskSidebarRef>();
       const onTaskGroupsChange = vi.fn();
       const props = {
         ref,
         projectDir: '/test/project',
-        tasks: mockTasks,
+        tasks,
+        createNewTask: vi.fn(),
         loading: false,
         showArchived: false,
         activeTaskId: null,
@@ -159,6 +160,42 @@ describe('TaskSidebar', () => {
       const refresh = () => view.rerender(<TaskSidebar {...props} taskGroups={onTaskGroupsChange.mock.lastCall![0]} />);
       return { ...props, refresh };
     };
+
+    it('shows activity in a collapsed group and creates a root task there without toggling it', () => {
+      const { createNewTask, onTaskGroupsChange, refresh } = setup([{ ...mockTasks[0], state: DefaultTaskState.InProgress }]);
+      fireEvent.click(screen.getByRole('button', { name: 'Work' }));
+      refresh();
+      expect(within(screen.getByRole('button', { name: 'Work' })).getByLabelText('taskState.IN_PROGRESS')).toHaveClass('ml-auto', 'text-text-primary');
+      fireEvent.click(screen.getByRole('button', { name: 'taskSidebar.groups.createTask' }));
+      expect(createNewTask).toHaveBeenCalledExactlyOnceWith(undefined, 'work');
+      expect(onTaskGroupsChange).toHaveBeenCalledOnce();
+    });
+
+    it('offers removal immediately for a draft created in the group', () => {
+      const { onTaskGroupsChange } = setup([{ ...mockTasks[0], createdAt: undefined }]);
+      const row = screen.getByText('Task 1').closest<HTMLElement>('[data-task-id]')!;
+      fireEvent.click(within(row).getByRole('button', { name: 'splitButton.moreActions' }));
+      fireEvent.click(screen.getByRole('button', { name: 'projectTabs.groups.remove' }));
+      expect(onTaskGroupsChange).toHaveBeenCalledExactlyOnceWith({ groups: [{ ...group, taskIds: [] }], pinnedCollapsed: false });
+    });
+
+    it('removes membership directly and hides the removal action for an ungrouped task', () => {
+      const { onTaskGroupsChange, refresh } = setup();
+      const openMenu = () => {
+        const row = screen.getByText('Task 1').closest<HTMLElement>('[data-task-id]')!;
+        fireEvent.click(within(row).getByRole('button', { name: 'splitButton.moreActions' }));
+      };
+      openMenu();
+      fireEvent.click(screen.getByRole('button', { name: 'projectTabs.groups.remove' }));
+      expect(onTaskGroupsChange).toHaveBeenCalledExactlyOnceWith({ groups: [{ ...group, taskIds: [] }], pinnedCollapsed: false });
+      refresh();
+      openMenu();
+      expect(screen.queryByText('projectTabs.groups.remove')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText('taskSidebar.groups.move'));
+      expect(screen.getByText('taskSidebar.groups.createNew')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('taskSidebar.changeState'));
+      expect(screen.queryByText('taskSidebar.groups.createNew')).not.toBeInTheDocument();
+    });
 
     it('collapses the group and permits dropping another task without reparenting it', () => {
       const { onTaskGroupsChange, updateTask, refresh } = setup();
@@ -187,7 +224,9 @@ describe('TaskSidebar', () => {
       const row = screen.getByText('Task 1').closest<HTMLElement>('[data-task-id]')!;
       fireEvent.click(within(row).getByRole('button', { name: 'splitButton.moreActions' }));
       fireEvent.click(screen.getByText('taskSidebar.groups.move'));
-      fireEvent.click(screen.getByText('Review', { selector: 'button' }));
+      const submenu = within(screen.getByRole('group', { name: 'taskSidebar.groups.move' }));
+      expect(submenu.getByRole('button', { name: 'Work' })).toBeDisabled();
+      fireEvent.click(submenu.getByRole('button', { name: 'Review' }));
       expect(onTaskGroupsChange).toHaveBeenLastCalledWith({
         groups: [
           { ...group, taskIds: [] },
@@ -204,7 +243,7 @@ describe('TaskSidebar', () => {
       fireEvent.click(screen.getByText('Task 2'), { ctrlKey: true });
       fireEvent.click(screen.getByRole('button', { name: 'taskSidebar.multiselectMode' }));
       fireEvent.click(screen.getByText('taskSidebar.groups.move'));
-      fireEvent.click(screen.getByText('taskSidebar.groups.create', { selector: 'button' }));
+      fireEvent.click(screen.getByRole('button', { name: 'taskSidebar.groups.createNew' }));
       fireEvent.change(screen.getByLabelText('projectTabs.groups.name'), { target: { value: 'Review' } });
       fireEvent.click(screen.getByText('common.save'));
       refresh();

@@ -2298,6 +2298,8 @@
       "pinned": "已置顶",
       "create": "新建任务组",
       "edit": "编辑任务组",
+      "createNew": "创建新组",
+      "createTask": "在「{{name}}」中创建任务",
       "move": "移动到组",
       "up": "上移",
       "down": "下移",

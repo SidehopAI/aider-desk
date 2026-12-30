@@ -62,7 +62,7 @@ type Props = {
   readonly?: boolean;
   activeTaskId: string | null;
   onTaskSelect: (taskId: string) => void;
-  createNewTask?: (parentId?: string) => void;
+  createNewTask?: (parentId?: string, groupId?: string) => void;
   className?: string;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
@@ -468,6 +468,13 @@ const TaskSidebarComponent = (
     }
   };
 
+  const handleCreateGroupTask = (groupId: string) => {
+    createNewTask?.(undefined, groupId);
+    if (isMobile) {
+      onClose?.();
+    }
+  };
+
   const handleSearchToggle = () => {
     setIsSearchVisible(!isSearchVisible);
     if (isSearchVisible) {
@@ -591,19 +598,16 @@ const TaskSidebarComponent = (
     setDragOverList(false);
   }, []);
 
-  const groupableTaskIds = (ids: Set<string>) => tasks.filter((task) => ids.has(task.id) && !task.parentId && task.createdAt).map((task) => task.id);
+  const isGroupableTask = (task: TaskData) => !task.parentId && (!!task.createdAt || groupControls.groups.some((group) => group.taskIds.includes(task.id)));
+  const groupableTaskIds = (ids: Set<string>) => tasks.filter((task) => ids.has(task.id) && isGroupableTask(task)).map((task) => task.id);
   const draggedRoots = draggedTaskId ? groupableTaskIds(effectiveDraggedIds) : [];
   const selectedRoots = isMultiselectMode ? groupableTaskIds(selectedTasks) : [];
   const handleDropOnGroup = (groupId: string) => {
-    groupControls.move(draggedRoots, groupId);
+    groupControls.menu.move(draggedRoots, groupId);
     handleDragEnd();
     if (isMultiselectMode) {
       handleMultiselectClose();
     }
-  };
-  const handleGroupSelected = () => {
-    handleMultiselectClose();
-    groupControls.chooseGroup(selectedRoots);
   };
 
   const handleDropOnTask = useCallback(
@@ -840,7 +844,9 @@ const TaskSidebarComponent = (
                       <TaskSidebarMultiSelectMenu
                         hasArchived={Array.from(selectedTasks).some((taskId) => tasks.find((task) => task.id === taskId)?.archived)}
                         definitions={definitions}
-                        onMoveToGroup={canGroup && selectedRoots.length > 0 ? handleGroupSelected : undefined}
+                        groupMenu={canGroup && selectedRoots.length > 0 ? groupControls.menu : undefined}
+                        taskIds={selectedRoots}
+                        onGroupAction={handleMultiselectClose}
                         onDelete={() => setBulkDeleteConfirm(true)}
                         onArchive={() => setBulkArchiveConfirm(true)}
                         onUnarchive={() => setBulkArchiveConfirm(true)}
@@ -1047,6 +1053,7 @@ const TaskSidebarComponent = (
                               row={item}
                               controls={groupControls}
                               searching={!!debouncedSearchQuery.trim()}
+                              onCreateTask={canGroup && createNewTask ? handleCreateGroupTask : undefined}
                               onDropTasks={canGroup && draggedRoots.length ? handleDropOnGroup : undefined}
                             />
                           ) : (
@@ -1103,7 +1110,7 @@ const TaskSidebarComponent = (
                           onDeleteClick={handleDeleteClick}
                           onArchiveTask={handleArchiveTask}
                           onUnarchiveTask={handleUnarchiveTask}
-                          onMoveToGroup={canGroup ? groupControls.chooseGroup : undefined}
+                          groupMenu={canGroup && isGroupableTask(task) ? groupControls.menu : undefined}
                           onTogglePin={handleTogglePin}
                           onChangeState={handleChangeState}
                           onMoveToTop={handleMoveToTop}

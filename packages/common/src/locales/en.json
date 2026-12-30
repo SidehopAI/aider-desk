@@ -2298,6 +2298,8 @@
       "pinned": "Pinned",
       "create": "New task group",
       "edit": "Edit task group",
+      "createNew": "Create new group",
+      "createTask": "Create task in {{name}}",
       "move": "Move to group",
       "up": "Move up",
       "down": "Move down",

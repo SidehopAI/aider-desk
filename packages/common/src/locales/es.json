@@ -2300,6 +2300,8 @@
       "pinned": "Fijadas",
       "create": "Nuevo grupo de tareas",
       "edit": "Editar grupo de tareas",
+      "createNew": "Crear nuevo grupo",
+      "createTask": "Crear tarea en {{name}}",
       "move": "Mover a un grupo",
       "up": "Subir",
       "down": "Bajar",
