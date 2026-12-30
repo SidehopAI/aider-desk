@@ -355,7 +355,7 @@
         "macos"
       ],
       "readme": "fff/README.md",
-      "installCount": 86
+      "installCount": 88
     },
     {
       "id": "git-log",
@@ -589,7 +589,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
       "readme": "plan-mode/README.md",
-      "installCount": 291
+      "installCount": 292
     },
     {
       "id": "plannotator",
@@ -781,7 +781,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/scratches/icon.png",
       "readme": "scratches/README.md",
-      "installCount": 4
+      "installCount": 5
     },
     {
       "id": "searxng-search",
