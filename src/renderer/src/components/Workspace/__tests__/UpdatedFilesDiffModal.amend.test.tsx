@@ -8,11 +8,8 @@ import type { UpdatedFile } from '@common/types';
 
 import { render } from '@/__tests__/render';
 
-const { getTaskGitStatus } = vi.hoisted(() => ({ getTaskGitStatus: vi.fn() }));
-
-vi.mock('@/contexts/ApiContext', () => ({
-  useApi: () => ({ getTaskGitStatus }),
-}));
+const api = vi.hoisted(() => ({ getTaskGitStatus: vi.fn(), getUpdatedFileDiff: vi.fn().mockResolvedValue('') }));
+vi.mock('@/contexts/ApiContext', () => ({ useApi: () => api }));
 
 const mkFile = (path: string): UpdatedFile => ({ path, additions: 1, deletions: 0 }) as UpdatedFile;
 
@@ -26,7 +23,7 @@ const Harness = ({ open }: { open: boolean }) => (
 
 describe('UpdatedFilesDiffModal amend prefill', () => {
   it('prefills the commit message with the last commit message when amend is checked and clears it when unchecked', async () => {
-    getTaskGitStatus.mockResolvedValue({
+    api.getTaskGitStatus.mockResolvedValue({
       currentBranch: 'main',
       uncommittedFiles: { count: 0, files: [] },
       rebaseState: { inProgress: false, hasUnmergedPaths: false },
@@ -34,7 +31,7 @@ describe('UpdatedFilesDiffModal amend prefill', () => {
     });
 
     const { rerender } = render(<Harness open={false} />);
-    act(() => {
+    await act(async () => {
       rerender(<Harness open={true} />);
     });
 
@@ -55,7 +52,7 @@ describe('UpdatedFilesDiffModal amend prefill', () => {
 
   it('prefills the full multi-line commit message including body and trailers', async () => {
     const fullMessage = 'feat: add login\n\nLonger explanation.\n\nCo-authored-by: Someone <s@e.com>';
-    getTaskGitStatus.mockResolvedValue({
+    api.getTaskGitStatus.mockResolvedValue({
       currentBranch: 'main',
       uncommittedFiles: { count: 0, files: [] },
       rebaseState: { inProgress: false, hasUnmergedPaths: false },
@@ -63,7 +60,7 @@ describe('UpdatedFilesDiffModal amend prefill', () => {
     });
 
     const { rerender } = render(<Harness open={false} />);
-    act(() => {
+    await act(async () => {
       rerender(<Harness open={true} />);
     });
 
@@ -79,7 +76,7 @@ describe('UpdatedFilesDiffModal amend prefill', () => {
   });
 
   it('keeps a user-edited message when amend is unchecked', async () => {
-    getTaskGitStatus.mockResolvedValue({
+    api.getTaskGitStatus.mockResolvedValue({
       currentBranch: 'main',
       uncommittedFiles: { count: 0, files: [] },
       rebaseState: { inProgress: false, hasUnmergedPaths: false },
@@ -87,7 +84,7 @@ describe('UpdatedFilesDiffModal amend prefill', () => {
     });
 
     const { rerender } = render(<Harness open={false} />);
-    act(() => {
+    await act(async () => {
       rerender(<Harness open={true} />);
     });
 

@@ -2741,24 +2741,16 @@ export class GitManager {
       .filter((filePath) => filePath.length > 0);
   }
 
-  private isSymlinkPath(cwd: string, filePath: string): boolean {
+  private getPathStats(cwd: string, filePath: string) {
     try {
-      const fullPath = join(cwd, filePath);
-      const stat = lstatSync(fullPath);
-      return stat.isSymbolicLink();
+      return lstatSync(join(cwd, filePath));
     } catch {
-      return false;
+      return undefined;
     }
   }
 
-  private isDirectoryPath(cwd: string, filePath: string): boolean {
-    try {
-      const fullPath = join(cwd, filePath);
-      const stat = lstatSync(fullPath);
-      return stat.isDirectory();
-    } catch {
-      return false;
-    }
+  private isSymlinkPath(cwd: string, filePath: string): boolean {
+    return this.getPathStats(cwd, filePath)?.isSymbolicLink() ?? false;
   }
 
   /**
@@ -2818,13 +2810,17 @@ export class GitManager {
       const existingPaths = new Set(files.filter((file) => !file.commitHash).map((file) => file.path));
 
       for (const filePath of untrackedPaths) {
-        if (existingPaths.has(filePath) || this.isSymlinkPath(worktreePath, filePath) || this.isDirectoryPath(worktreePath, filePath)) {
+        if (existingPaths.has(filePath)) {
+          continue;
+        }
+        const stats = this.getPathStats(worktreePath, filePath);
+        if (stats?.isSymbolicLink() || stats?.isDirectory()) {
           continue;
         }
 
         try {
           const untrackedFile = await this.createUntrackedUpdatedFile(worktreePath, filePath);
-          updatedFiles.push(untrackedFile);
+          updatedFiles.push({ ...untrackedFile, mtimeMs: stats?.mtimeMs });
         } catch (error) {
           logger.warn(`Failed to get untracked file ${filePath}:`, error);
         }
@@ -2896,7 +2892,7 @@ export class GitManager {
     return /[\s"\\]/.test(filePath) ? JSON.stringify(filePath) : filePath;
   }
 
-  private parseUpdatedFileNumstat(worktreePath: string, output: string): UpdatedFile[] {
+  private parseUpdatedFileNumstat(worktreePath: string, output: string, commit?: { hash: string; message: string }): UpdatedFile[] {
     const entries = output.split('\0');
     const files: UpdatedFile[] = [];
     const deletedPaths = new Set<string>();
@@ -2923,11 +2919,16 @@ export class GitManager {
         previousPath = entries[++index];
         filePath = entries[++index];
       }
-      if (!filePath || !Number.isFinite(additions) || !Number.isFinite(deletions) || this.isSymlinkPath(worktreePath, filePath)) {
+      if (!filePath || !Number.isFinite(additions) || !Number.isFinite(deletions)) {
+        continue;
+      }
+      const stats = this.getPathStats(worktreePath, filePath);
+      if (stats?.isSymbolicLink()) {
         continue;
       }
       files.push({
         path: filePath,
+        ...(commit ? { commitHash: commit.hash, commitMessage: commit.message } : { mtimeMs: stats?.mtimeMs }),
         ...(previousPath ? { previousPath } : {}),
         ...(deletedPaths.has(filePath) ? { isDeleted: true } : {}),
         additions,
@@ -2973,9 +2974,7 @@ export class GitManager {
             cwd: worktreePath,
           },
         );
-        for (const file of this.parseUpdatedFileNumstat(worktreePath, numstatOutput)) {
-          files.push({ ...file, commitHash: commit.hash, commitMessage: commit.message });
-        }
+        files.push(...this.parseUpdatedFileNumstat(worktreePath, numstatOutput, commit));
       } catch (commitError) {
         this.rethrowGitProcessError(commitError);
         logger.warn(`Failed to get files for commit ${commit.hash}:`, commitError);

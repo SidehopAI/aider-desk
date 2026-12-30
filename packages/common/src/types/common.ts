@@ -359,6 +359,7 @@ export interface ContextFilesUpdatedData {
 
 export interface UpdatedFile {
   path: string;
+  mtimeMs?: number;
   previousPath?: string;
   additions: number;
   deletions: number;
