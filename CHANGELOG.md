@@ -9,6 +9,7 @@
 - added custom task groups in the task sidebar with colors, collapse, reordering, drag-and-drop task assignment, multiselect menu support, and persistence per project across app restarts
 - added contextual worktree actions at the bottom of the updated files section, suggesting rebase from the base branch, merge and switch to local, squash merge, apply uncommitted changes or revert last merge based on the current worktree state
 - removed the legacy non-virtual message rendering option (`fullMessageRendering` setting); messages are always rendered with the virtualized list, including the readonly task view
+- kept ephemeral agent groups (conflict resolution) visible as their own cards in zen view mode instead of hiding them inside the collapsed activity group
 
 ## [0.98.0]
 

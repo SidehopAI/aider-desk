@@ -6105,6 +6105,7 @@ ${error.stderr}`,
         name: 'Resolving Git error...',
         finished: false,
         interruptId,
+        ephemeral: true,
       },
     };
 
