@@ -7,6 +7,9 @@
 - added prefilling of the commit message with the full last commit message (subject, body and trailers) when using the Amend option in the updated files diff
 - fixed a flicker when newly sent messages appeared in chat, especially the first message in an empty task
 - added custom task groups in the task sidebar with colors, collapse, reordering, drag-and-drop task assignment, multiselect menu support, and persistence per project across app restarts
+- added contextual worktree actions at the bottom of the updated files section, suggesting rebase from the base branch, merge and switch to local, squash merge, apply uncommitted changes or revert last merge based on the current worktree state
+
+## [0.98.0]
 
 - streamlined default system prompt, workflow template, important reminders, and skill/memory tool descriptions into concise Markdown to reduce token usage while preserving autonomy-mode planning, memory reminders, and tool behavior
 - added a count badge on the terminal button in the task control bar showing the number of currently open terminals
@@ -32,8 +35,6 @@
 - added automatic reconnection to running terminals after UI reloads, preserving tab names, order, pins, active tab, and panel visibility
 - fixed task state action buttons wrapping their labels mid-word and the description collapsing to one letter per line on narrow panels by wrapping the buttons as a single group to a second row
 - fixed Aider connector reconnect loops that could cause typing lag in long conversations by limiting the size of automatic context updates
-
-- added contextual worktree actions at the bottom of the updated files section, suggesting rebase from the base branch, merge and switch to local, squash merge, apply uncommitted changes or revert last merge based on the current worktree state
 
 ## [0.97.0]
 
