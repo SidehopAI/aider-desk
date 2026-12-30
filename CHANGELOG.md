@@ -33,6 +33,8 @@
 - fixed task state action buttons wrapping their labels mid-word and the description collapsing to one letter per line on narrow panels by wrapping the buttons as a single group to a second row
 - fixed Aider connector reconnect loops that could cause typing lag in long conversations by limiting the size of automatic context updates
 
+- added contextual worktree actions at the bottom of the updated files section, suggesting rebase from the base branch, merge and switch to local, squash merge, apply uncommitted changes or revert last merge based on the current worktree state
+
 ## [0.97.0]
 
 - added configurable Bind Address for the REST API server (overridable via `AIDER_DESK_HOST`) with live rebinding on start/stop, loopback-only binding while stopped, and persisting edited server settings when starting

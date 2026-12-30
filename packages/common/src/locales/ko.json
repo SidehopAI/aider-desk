@@ -2516,6 +2516,8 @@
     "mergeIntoBranch": "브랜치로 병합...",
     "squashIntoBranch": "브랜치로 스쿼시 후 병합...",
     "applyUncommittedChanges": "커밋되지 않은 변경 사항 적용",
+    "mergeAndSwitchToLocal": "병합 후 로컬로 전환",
+    "revertLastMerge": "마지막 병합 되돌리기",
     "mergeIntoBranchTooltip": "이 워크트리의 모든 커밋과 커밋되지 않은 변경 사항을 대상 브랜치로 병합합니다(병합 커밋 생성).",
     "squashIntoBranchTooltip": "모든 워크트리 커밋과 커밋되지 않은 변경 사항을 대상 브랜치의 단일 새 커밋으로 압축하여 결합합니다.",
     "applyUncommittedChangesTooltip": "커밋을 병합하지 않고 이 워크트리의 커밋되지 않은 변경 사항만 프로젝트 디렉토리에 현재 체크아웃된 브랜치에 적용합니다.",

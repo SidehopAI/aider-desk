@@ -2427,6 +2427,8 @@
     "mergeIntoBranch": "In Zweig zusammenführen...",
     "squashIntoBranch": "Squash & Merge in Zweig...",
     "applyUncommittedChanges": "Nicht committete Änderungen anwenden",
+    "mergeAndSwitchToLocal": "Zusammenführen und zu lokal wechseln",
+    "revertLastMerge": "Letzten Merge zurücksetzen",
     "mergeIntoBranchTooltip": "Führt alle Commits und nicht committeten Änderungen aus diesem Worktree in einen Zielzweig zusammen (erstellt einen Merge-Commit).",
     "squashIntoBranchTooltip": "Kombiniert alle Worktree-Commits und nicht committeten Änderungen zu einem einzigen neuen Commit auf einem Zielzweig.",
     "applyUncommittedChangesTooltip": "Wendet nur die nicht committeten Änderungen aus diesem Worktree auf den im Projektverzeichnis aktuell ausgecheckten Zweig an, ohne Commits zusammenzuführen.",

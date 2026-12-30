@@ -2433,6 +2433,8 @@
     "mergeIntoBranch": "Merge en la rama...",
     "squashIntoBranch": "Squash y merge en la rama...",
     "applyUncommittedChanges": "Aplicar cambios sin commit",
+    "mergeAndSwitchToLocal": "Fusionar y cambiar a local",
+    "revertLastMerge": "Deshacer el último merge",
     "mergeIntoBranchTooltip": "Fusiona todos los commits y cambios sin commit de este worktree en una rama destino (crea un commit de merge).",
     "squashIntoBranchTooltip": "Combina todos los commits y cambios sin commit del worktree en un único commit nuevo en la rama destino.",
     "applyUncommittedChangesTooltip": "Aplica solo los cambios sin commit de este worktree en la rama activa de la carpeta del proyecto, sin fusionar commits.",
