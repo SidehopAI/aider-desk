@@ -36,7 +36,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/agent-browser/icon.png",
       "readme": "agent-browser/README.md",
-      "installCount": 46
+      "installCount": 47
     },
     {
       "id": "antigravity-acp",
@@ -169,7 +169,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/codegraph/icon.png",
       "readme": "codegraph/README.md",
-      "installCount": 192
+      "installCount": 193
     },
     {
       "id": "compaction-studio",
@@ -525,7 +525,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/my-minions/icon.png",
       "readme": "my-minions/README.md",
-      "installCount": 119
+      "installCount": 120
     },
     {
       "id": "openai-codex",
@@ -589,7 +589,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
       "readme": "plan-mode/README.md",
-      "installCount": 290
+      "installCount": 291
     },
     {
       "id": "plannotator",
@@ -691,7 +691,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/reasoning-selector/icon.png",
       "readme": "reasoning-selector/README.md",
-      "installCount": 301
+      "installCount": 302
     },
     {
       "id": "redact-secrets",
@@ -870,7 +870,7 @@
         "linux"
       ],
       "readme": "sudo/README.md",
-      "installCount": 13
+      "installCount": 14
     },
     {
       "id": "task-scheduler",
@@ -955,7 +955,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ultrathink/icon.png",
       "readme": "ultrathink/README.md",
-      "installCount": 94
+      "installCount": 95
     },
     {
       "id": "verifier",
