@@ -38,24 +38,26 @@ export const UpdatedFilesActionsFooter = ({ baseDir, taskId, taskDir, hasLastMer
   const actions: SplitButtonAction[] = [];
 
   if (syncCommits.incoming.count > 0 && rebaseBranch) {
-    actions.push(createAction('git.worktree.rebase', t('worktree.rebaseFromCurrentBranch', { branch: rebaseBranch }), <FaArrowsRotate className="w-3 h-3" />));
+    actions.push(
+      createAction('git.worktree.rebase', t('worktree.rebaseFromCurrentBranch', { branch: rebaseBranch }), <FaArrowsRotate className="w-2.5 h-2.5" />),
+    );
   }
 
   if (hasChanges) {
     actions.push(
-      createAction('task.workingMode.local', t('worktree.mergeAndSwitchToLocal'), <TbDeviceImacDown className="w-3 h-3" />),
-      createAction('git.worktree.merge', t('worktree.mergeIntoBranch'), <FaCodeMerge className="w-3 h-3" />),
-      createAction('git.worktree.squash', t('worktree.squashIntoBranch'), <FaCompress className="w-3 h-3" />),
+      createAction('task.workingMode.local', t('worktree.mergeAndSwitchToLocal'), <TbDeviceImacDown className="w-2.5 h-2.5" />),
+      createAction('git.worktree.merge', t('worktree.mergeIntoBranch'), <FaCodeMerge className="w-2.5 h-2.5" />),
+      createAction('git.worktree.squash', t('worktree.squashIntoBranch'), <FaCompress className="w-2.5 h-2.5" />),
     );
     if (hasUncommitted) {
-      actions.push(createAction('git.worktree.applyUncommitted', t('worktree.applyUncommittedChanges'), <FaFileLines className="w-3 h-3" />));
+      actions.push(createAction('git.worktree.applyUncommitted', t('worktree.applyUncommittedChanges'), <FaFileLines className="w-2.5 h-2.5" />));
     }
   } else if (hasLastMergeState && actions.length === 0) {
-    actions.push(createAction('task.workingMode.local', t('workingMode.switchToLocal'), <TbDeviceImacDown className="w-3 h-3" />));
+    actions.push(createAction('task.workingMode.local', t('workingMode.switchToLocal'), <TbDeviceImacDown className="w-2.5 h-2.5" />));
   }
 
   if (hasLastMergeState) {
-    actions.push(createAction('git.worktree.revert', t('worktree.revertLastMerge'), <MdUndo className="w-3 h-3" />));
+    actions.push(createAction('git.worktree.revert', t('worktree.revertLastMerge'), <MdUndo className="w-2.5 h-2.5" />));
   }
 
   const [primary, ...secondary] = actions;
@@ -72,11 +74,11 @@ export const UpdatedFilesActionsFooter = ({ baseDir, taskId, taskDir, hasLastMer
   );
 
   return (
-    <div className="flex justify-center shrink-0 border-t border-border-dark bg-bg-primary-light-strong px-2 py-1">
+    <div className="flex justify-center shrink-0 border-t border-border-dark bg-bg-primary-light-strong px-2 py-1.5">
       {secondary.length > 0 ? (
         <SplitButton
           actions={secondary}
-          size="xs"
+          size="2xs"
           variant="text"
           color="tertiary"
           containerClassName="min-w-0"
@@ -87,7 +89,7 @@ export const UpdatedFilesActionsFooter = ({ baseDir, taskId, taskDir, hasLastMer
           {primaryContent}
         </SplitButton>
       ) : (
-        <Button size="xs" variant="text" color="tertiary" className="min-w-0" onClick={primary.onClick} disabled={disabled}>
+        <Button size="2xs" variant="text" color="tertiary" className="min-w-0" onClick={primary.onClick} disabled={disabled}>
           {primaryContent}
         </Button>
       )}
