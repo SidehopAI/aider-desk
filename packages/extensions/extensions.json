@@ -835,7 +835,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/skill-gallery/icon.png",
       "readme": "skill-gallery/README.md",
-      "installCount": 310
+      "installCount": 311
     },
     {
       "id": "sound-notification",
