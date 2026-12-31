@@ -904,7 +904,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
       "readme": "tps-counter/README.md",
-      "installCount": 253
+      "installCount": 254
     },
     {
       "id": "tree-sitter-repo-map",
