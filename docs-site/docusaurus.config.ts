@@ -150,6 +150,12 @@ const config: Config = {
     },
     footer: {
       style: 'dark',
+      links: [
+        {
+          label: 'Privacy Policy',
+          to: '/privacy',
+        },
+      ],
       copyright: `Copyright © ${new Date().getFullYear()} Magiksoft s.r.o.`,
     },
     prism: {
