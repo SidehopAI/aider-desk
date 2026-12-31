@@ -120,7 +120,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/checkpoints/icon.png",
       "readme": "checkpoints/README.md",
-      "installCount": 92
+      "installCount": 93
     },
     {
       "id": "chunkhound-search",
@@ -573,7 +573,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/permission-gate/icon.png",
       "readme": "permission-gate/README.md",
-      "installCount": 68
+      "installCount": 69
     },
     {
       "id": "plan-mode",
@@ -589,7 +589,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
       "readme": "plan-mode/README.md",
-      "installCount": 292
+      "installCount": 293
     },
     {
       "id": "plannotator",
@@ -691,7 +691,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/reasoning-selector/icon.png",
       "readme": "reasoning-selector/README.md",
-      "installCount": 302
+      "installCount": 303
     },
     {
       "id": "redact-secrets",
@@ -728,7 +728,7 @@
         "macos"
       ],
       "readme": "rtk/README.md",
-      "installCount": 70
+      "installCount": 71
     },
     {
       "id": "run-review",
@@ -765,7 +765,7 @@
         "macos"
       ],
       "readme": "sandbox/README.md",
-      "installCount": 30
+      "installCount": 31
     },
     {
       "id": "scratches",
@@ -819,7 +819,7 @@
         "macos"
       ],
       "readme": "seek/README.md",
-      "installCount": 35
+      "installCount": 36
     },
     {
       "id": "skill-gallery",
@@ -904,7 +904,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
       "readme": "tps-counter/README.md",
-      "installCount": 252
+      "installCount": 253
     },
     {
       "id": "tree-sitter-repo-map",
