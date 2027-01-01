@@ -120,7 +120,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/checkpoints/icon.png",
       "readme": "checkpoints/README.md",
-      "installCount": 93
+      "installCount": 94
     },
     {
       "id": "chunkhound-search",
@@ -169,7 +169,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/codegraph/icon.png",
       "readme": "codegraph/README.md",
-      "installCount": 193
+      "installCount": 194
     },
     {
       "id": "compaction-studio",
@@ -286,7 +286,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/destructive-command-guard/icon.png",
       "readme": "destructive-command-guard/README.md",
-      "installCount": 101
+      "installCount": 102
     },
     {
       "id": "doom",
@@ -334,7 +334,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/external-skills/icon.png",
       "readme": "external-skills/README.md",
-      "installCount": 142
+      "installCount": 143
     },
     {
       "id": "fff",
@@ -371,7 +371,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/git-log/icon.png",
       "readme": "git-log/README.md",
-      "installCount": 110
+      "installCount": 111
     },
     {
       "id": "github-copilot",
@@ -387,7 +387,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/github-copilot/icon.png",
       "readme": "github-copilot/README.md",
-      "installCount": 30
+      "installCount": 31
     },
     {
       "id": "jev",
@@ -420,7 +420,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/kanban/icon.png",
       "readme": "kanban/README.md",
-      "installCount": 97
+      "installCount": 98
     },
     {
       "id": "learn",
@@ -442,7 +442,7 @@
         "windows"
       ],
       "readme": "learn/README.md",
-      "installCount": 191
+      "installCount": 192
     },
     {
       "id": "legacy-system-prompt",
@@ -475,7 +475,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/lsp/icon.png",
       "readme": "lsp/README.md",
-      "installCount": 169
+      "installCount": 170
     },
     {
       "id": "model-fallback",
@@ -525,7 +525,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/my-minions/icon.png",
       "readme": "my-minions/README.md",
-      "installCount": 120
+      "installCount": 121
     },
     {
       "id": "openai-codex",
@@ -589,7 +589,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
       "readme": "plan-mode/README.md",
-      "installCount": 293
+      "installCount": 294
     },
     {
       "id": "plannotator",
@@ -641,7 +641,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/protected-paths/icon.png",
       "readme": "protected-paths/README.md",
-      "installCount": 111
+      "installCount": 112
     },
     {
       "id": "providers-quota-extension",
@@ -675,7 +675,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/questions/icon.png",
       "readme": "questions/README.md",
-      "installCount": 98
+      "installCount": 99
     },
     {
       "id": "reasoning-selector",
@@ -691,7 +691,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/reasoning-selector/icon.png",
       "readme": "reasoning-selector/README.md",
-      "installCount": 303
+      "installCount": 304
     },
     {
       "id": "redact-secrets",
@@ -745,7 +745,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/run-review/icon.png",
       "readme": "run-review/README.md",
-      "installCount": 6
+      "installCount": 7
     },
     {
       "id": "sandbox",
@@ -835,7 +835,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/skill-gallery/icon.png",
       "readme": "skill-gallery/README.md",
-      "installCount": 311
+      "installCount": 312
     },
     {
       "id": "sound-notification",
@@ -850,7 +850,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/sound-notification/icon.png",
       "readme": "sound-notification/README.md",
-      "installCount": 64
+      "installCount": 65
     },
     {
       "id": "sudo",
@@ -904,7 +904,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
       "readme": "tps-counter/README.md",
-      "installCount": 254
+      "installCount": 255
     },
     {
       "id": "tree-sitter-repo-map",
@@ -922,7 +922,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tree-sitter-repo-map/icon.png",
       "readme": "tree-sitter-repo-map/README.md",
-      "installCount": 149
+      "installCount": 151
     },
     {
       "id": "ui-placement-demo",
@@ -955,7 +955,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ultrathink/icon.png",
       "readme": "ultrathink/README.md",
-      "installCount": 95
+      "installCount": 96
     },
     {
       "id": "verifier",
@@ -972,7 +972,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/verifier/icon.png",
       "readme": "verifier/README.md",
-      "installCount": 117
+      "installCount": 119
     },
     {
       "id": "wakatime",
@@ -1005,7 +1005,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wigolo/icon.png",
       "readme": "wigolo/README.md",
-      "installCount": 115
+      "installCount": 117
     }
   ]
 }
