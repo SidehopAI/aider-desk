@@ -17,6 +17,8 @@ Open the built-in terminal from the task toolbar to run commands inside your tas
 - Useful for running tests, linters, or build steps right after the agent finishes
 - Toggle visibility from the task control bar
 
+Reloading the desktop UI or browser page reconnects to running terminals and replays recent output. Tab names, order, selection, and panel visibility are saved locally. Stopping the project or shutting down the AiderDesk backend ends the sessions.
+
 ## File Editor
 
 The multi-tab **File Editor** lets you view and edit any file in the project directly:

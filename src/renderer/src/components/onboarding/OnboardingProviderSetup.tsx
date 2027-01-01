@@ -1,28 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useImperativeHandle, forwardRef, useRef, useState } from 'react';
 import { ProviderProfile } from '@common/types';
 import { LlmProviderName } from '@common/agent';
 import { useTranslation } from 'react-i18next';
 
 import { ProviderSelection } from '@/components/ModelLibrary/ProviderSelection';
-import { ProviderProfileForm } from '@/components/ModelLibrary/ProviderProfileForm';
+import { ProviderProfileForm, ProviderProfileFormRef } from '@/components/ModelLibrary/ProviderProfileForm';
 import { useModelProviders } from '@/contexts/ModelProviderContext';
 import { showErrorNotification } from '@/utils/notifications';
 import { ProviderHeader } from '@/components/ModelLibrary/ProviderHeader';
 
 const COLLAPSED_PROVIDERS: LlmProviderName[] = ['openai', 'anthropic', 'gemini', 'openrouter', 'opencode-go', 'requesty', 'ollama'];
 
+export type OnboardingProviderSetupRef = {
+  submit: () => void;
+  cancel: () => void;
+};
+
 type Props = {
   onProviderAdded: (provider: string) => void;
   onBusyChange: (busy: boolean) => void;
+  onConfiguringChange: (configuring: boolean) => void;
 };
 
-export const OnboardingProviderSetup = ({ onProviderAdded, onBusyChange }: Props) => {
+export const OnboardingProviderSetup = forwardRef<OnboardingProviderSetupRef, Props>(({ onProviderAdded, onBusyChange, onConfiguringChange }, ref) => {
   const { t } = useTranslation();
   const { providers, saveProvider, deleteProvider, errors: providerErrors } = useModelProviders();
   const [configuringProvider, setConfiguringProvider] = useState<LlmProviderName | null>(null);
   const [editingProfile, setEditingProfile] = useState<ProviderProfile | undefined>(undefined);
   const [showProviderSelection, setShowProviderSelection] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const formRef = useRef<ProviderProfileFormRef>(null);
+
+  useEffect(() => {
+    onConfiguringChange(!!configuringProvider);
+    return () => onConfiguringChange(false);
+  }, [configuringProvider, onConfiguringChange]);
 
   const handleAddProvider = () => {
     setShowProviderSelection(true);
@@ -76,16 +88,23 @@ export const OnboardingProviderSetup = ({ onProviderAdded, onBusyChange }: Props
     }
   };
 
+  useImperativeHandle(ref, () => ({
+    submit: () => formRef.current?.submit(),
+    cancel: handleCancelSave,
+  }));
+
   // Show provider configuration form
   if (configuringProvider) {
     return (
       <div className="border border-border-default-dark rounded-md">
         <ProviderProfileForm
+          ref={formRef}
           provider={configuringProvider}
           editProfile={editingProfile}
           providers={providers}
           onSave={handleSaveProfile}
           onCancel={handleCancelSave}
+          hideActions
         />
       </div>
     );
@@ -118,4 +137,6 @@ export const OnboardingProviderSetup = ({ onProviderAdded, onBusyChange }: Props
       />
     </div>
   );
-};
+});
+
+OnboardingProviderSetup.displayName = 'OnboardingProviderSetup';

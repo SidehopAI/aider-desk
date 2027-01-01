@@ -27,18 +27,26 @@ export const GeminiAdvancedSettings = ({ provider, onChange }: Props) => {
     onChange({ ...provider, useSearchGrounding: checked });
   };
 
+  const formatThinkingBudget = (value: number) => (value === 0 ? t('gemini.thinkingBudgetDefault') : String(value));
+
   return (
     <div className="space-y-4">
       <Slider
-        label={t('gemini.thinkingBudget')}
+        label={
+          <span className="flex items-center space-x-2">
+            <span>{t('gemini.thinkingBudget')}</span>
+            <InfoIcon tooltip={t('gemini.thinkingBudgetTooltip')} />
+          </span>
+        }
         value={thinkingBudget ?? 0}
         min={0}
         max={24576}
         onChange={handleThinkingBudgetChange}
-        className="max-w-[360px]"
+        formatValue={formatThinkingBudget}
+        className="max-w-[460px]"
       />
       <div className="flex items-center space-x-2">
-        <Checkbox label={t('gemini.includeThoughts')} checked={includeThoughts ?? false} size="md" onChange={handleIncludeThoughtsChange} />
+        <Checkbox label={t('gemini.includeThoughts')} checked={includeThoughts ?? true} size="md" onChange={handleIncludeThoughtsChange} />
         <InfoIcon tooltip={t('gemini.includeThoughtsTooltip')} />
       </div>
       <div className="flex items-center space-x-2">

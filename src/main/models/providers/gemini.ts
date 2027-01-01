@@ -1,7 +1,6 @@
 import { ContextUserMessage, Model, ModelInfo, ProviderProfile, SettingsData, UsageReportData, VoiceSession, Reasoning } from '@common/types';
 import { DEFAULT_VOICE_SYSTEM_INSTRUCTIONS, GeminiProvider, GeminiVoiceModel, isGeminiProvider, LlmProvider } from '@common/agent';
 import { createGoogle, google, type GoogleLanguageModelOptions } from '@ai-sdk/google';
-import { Modality } from '@google/genai';
 import { v4 as uuidv4 } from 'uuid';
 
 import type { LanguageModel, LanguageModelUsage, ModelMessage, ToolSet } from 'ai';
@@ -52,7 +51,6 @@ const loadGeminiModels = async (profile: ProviderProfile, settings: SettingsData
             providerId: profile.id,
             maxInputTokens: model.inputTokenLimit,
             maxOutputTokensLimit: model.outputTokenLimit,
-            temperature: 0.7, // Default temperature for Gemini models
           } satisfies Model;
         }) || [];
 
@@ -156,16 +154,17 @@ const getGeminiProviderOptions = (llmProvider: LlmProvider, model: Model, reason
     const providerOverrides = model.providerOverrides as Partial<GeminiProvider> | undefined;
 
     // Use model-specific overrides, falling back to provider defaults
-    const includeThoughts = providerOverrides?.includeThoughts ?? llmProvider.includeThoughts;
+    const includeThoughts = providerOverrides?.includeThoughts ?? llmProvider.includeThoughts ?? true;
     const thinkingBudget = providerOverrides?.thinkingBudget ?? llmProvider.thinkingBudget;
 
     // When the top-level reasoning parameter is set (not undefined or 'provider-default'),
     // omit thinkingBudget from thinkingConfig so the AI SDK's portable reasoning takes effect.
-    // Keep includeThoughts if set so reasoning output is still returned.
+    // Keep includeThoughts if set (and reasoning is not 'none') so reasoning output is still returned.
     if (reasoning && reasoning !== 'provider-default') {
+      const shouldIncludeThoughts = includeThoughts && reasoning !== 'none';
       return {
         google: {
-          ...(includeThoughts && {
+          ...(shouldIncludeThoughts && {
             thinkingConfig: {
               includeThoughts: true,
             },
@@ -174,14 +173,17 @@ const getGeminiProviderOptions = (llmProvider: LlmProvider, model: Model, reason
       };
     }
 
+    const hasThinkingBudget = thinkingBudget !== undefined && thinkingBudget > 0;
+    if (!includeThoughts && !hasThinkingBudget) {
+      return undefined;
+    }
+
     return {
       google: {
-        ...((includeThoughts || thinkingBudget) && {
-          thinkingConfig: {
-            includeThoughts: includeThoughts && (thinkingBudget ?? 0) > 0,
-            thinkingBudget,
-          },
-        }),
+        thinkingConfig: {
+          ...(includeThoughts && { includeThoughts: true }),
+          ...(hasThinkingBudget && { thinkingBudget }),
+        },
       } satisfies GoogleLanguageModelOptions,
     };
   }
@@ -255,7 +257,7 @@ const createGeminiVoiceSession = async (profile: ProviderProfile, settings: Sett
   }
 
   try {
-    const { GoogleGenAI } = await import('@google/genai');
+    const { GoogleGenAI, Modality } = await import('@google/genai');
     const client = new GoogleGenAI({
       apiKey,
     });

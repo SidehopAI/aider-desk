@@ -76,6 +76,10 @@ The original decision was violated in practice: the renderer closed the PTY on c
 - **Terminal input over Socket.IO.** Browser clients send batched (`~25ms` coalesced) input via the `write-to-terminal` socket message instead of one HTTP POST per keystroke; HTTP POST remains the fallback. Electron uses IPC as before.
 - **Touch input.** On coarse-pointer devices the renderer overlays a focusable hidden textarea and forwards soft-keyboard input (`beforeinput`/`change` + key sequences) to the PTY, since emulator-native key capture does not work reliably in mobile webviews.
 
+## Amendment (2026-12): Session discovery on UI reload
+
+On project mount, Electron and browser clients call `getTerminalsForProject` before enabling terminal creation. The backend determines which PTYs are live and their task ownership and pin status, including pinned sessions whose original tasks were deleted. The client matches these by PTY ID with project-local layout metadata in local storage. Only live PTYs become tabs; output stays in the backend replay buffer. A backend restart does not recreate shells.
+
 ## Related Decisions
 
 - [ADR-0003: Socket.IO Event Bus](../core-architecture/0003-socket-io-event-bus.md)

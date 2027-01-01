@@ -32,6 +32,7 @@ const createFakeTask = (state: TaskData['state'] = DefaultTaskState.ReadyForRevi
   const getTaskAgentProfile = vi.fn(async (): Promise<AgentProfile | null> => profile);
   const addLogMessage = vi.fn();
   const runAgent = vi.fn(async (): Promise<ContextMessage[]> => []);
+  const queueConnectorContextInfo = vi.fn();
   const fake = {
     task: taskData,
     project: { baseDir: '/project', addToInputHistory: vi.fn(async () => undefined) },
@@ -54,8 +55,8 @@ const createFakeTask = (state: TaskData['state'] = DefaultTaskState.ReadyForRevi
     addUserMessage: vi.fn(),
     addLogMessage,
     telemetryManager: { captureRunPrompt: vi.fn(async () => undefined) },
-    extensionManager: { dispatchEvent: vi.fn(async (_name: string, event: Record<string, unknown>) => event) },
-    sendRequestContextInfo: vi.fn(),
+    extensionManager: { getExecutionMode: vi.fn(), dispatchEvent: vi.fn(async (_name: string, event: Record<string, unknown>) => event) },
+    queueConnectorContextInfo,
     sendTaskGitStatusUpdated: vi.fn(),
     sendUpdatedFilesUpdated: vi.fn(),
     sendSkillsUpdated: vi.fn(),
@@ -76,7 +77,7 @@ const createFakeTask = (state: TaskData['state'] = DefaultTaskState.ReadyForRevi
   return {
     fake: fake as unknown as Task,
     taskData,
-    mocks: { saveTask, runPromptInAgent, runPromptInAider, ensureWorktreeCreated, getTaskAgentProfile, addLogMessage, runAgent },
+    mocks: { saveTask, runPromptInAgent, runPromptInAider, ensureWorktreeCreated, getTaskAgentProfile, addLogMessage, runAgent, queueConnectorContextInfo },
     profile: profile as AgentProfile,
   };
 };
@@ -142,6 +143,19 @@ describe('runPrompt early InProgress state', () => {
 
     expect(mocks.saveTask).toHaveBeenNthCalledWith(1, { state: DefaultTaskState.InProgress });
     expect(mocks.saveTask).toHaveBeenNthCalledWith(2, { state: DefaultTaskState.ReadyForReview });
+  });
+
+  it('runs an engine-backed mode without a native profile', async () => {
+    const { fake, mocks } = createFakeTask();
+    mocks.getTaskAgentProfile.mockResolvedValue(null);
+    vi.mocked(fake['extensionManager'].getExecutionMode).mockReturnValue({
+      extensionId: 'owner',
+      extensionName: 'Owner',
+      mode: { name: 'custom', label: 'Custom', executionEngine: 'runner' },
+    });
+    await Task.prototype.runPrompt.call(fake, 'Hello', 'custom', false, 'user-1', false);
+    expect(mocks.runPromptInAgent.mock.calls[0].slice(0, 3)).toEqual([null, 'custom', 'Hello']);
+    expect(mocks.runPromptInAider).not.toHaveBeenCalled();
   });
 
   it('does not revert when the task was interrupted during setup', async () => {
@@ -269,6 +283,7 @@ describe('runPromptInAgent state guard', () => {
 
     expect(mocks.saveTask).toHaveBeenCalledWith(expect.objectContaining({ state: DefaultTaskState.InProgress }));
     expect(mocks.runAgent).toHaveBeenCalledOnce();
+    expect(mocks.queueConnectorContextInfo).toHaveBeenCalledOnce();
   });
 });
 

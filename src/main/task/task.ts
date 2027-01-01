@@ -844,7 +844,7 @@ export class Task {
       this.sendUpdateEnvVars(environmentVariables);
     }
     if (connector.listenTo.includes('request-context-info')) {
-      connector.sendRequestTokensInfoMessage(this.contextManager.toConnectorMessages(), this.contextManager.getContextFiles());
+      this.queueConnectorContextInfo();
     }
   }
 
@@ -938,6 +938,7 @@ export class Task {
 
   public async close(clearContext = false, cleanupEmptyTask = true) {
     this.closed = true;
+    this.queueConnectorContextInfo.cancel();
     this.notifyStatusChange?.();
     const track = <T>(stage: string, run: () => T | Promise<T>) => shutdown.track(`task.${stage}`, run, { baseDir: this.project.baseDir, taskId: this.taskId });
     this.cancelRecoveryWait?.();
@@ -1237,12 +1238,12 @@ export class Task {
         const profile = await this.getTaskAgentProfile();
         logger.debug('AgentProfile:', profile);
 
-        if (!profile) {
+        if (!profile && !this.extensionManager.getExecutionMode(this.project, mode)) {
           await revertEarlyInProgress();
           throw new Error('No active Agent profile found');
         }
 
-        if (!this.task.agentProfileId) {
+        if (profile && !this.task.agentProfileId) {
           await this.saveTask({ agentProfileId: profile.id });
         }
 
@@ -1495,7 +1496,7 @@ export class Task {
   }
 
   public async runPromptInAgent(
-    profile: AgentProfile,
+    profile: AgentProfile | null,
     mode: Mode,
     prompt: string | null,
     promptContext: PromptContext = { id: uuidv4() },
@@ -1535,8 +1536,8 @@ export class Task {
       name: this.task.name || this.getTaskNameFromPrompt(prompt || ''),
       startedAt: new Date().toISOString(),
       state: DefaultTaskState.InProgress,
-      provider: this.task.provider || profile.provider,
-      model: this.task.model || profile.model,
+      provider: this.task.provider || profile?.provider,
+      model: this.task.model || profile?.model,
     });
 
     // reset smart compaction level on agent start
@@ -1563,7 +1564,7 @@ export class Task {
       });
     }
 
-    void this.sendRequestContextInfo();
+    this.queueConnectorContextInfo();
     void this.sendTaskGitStatusUpdated();
     void this.sendUpdatedFilesUpdated();
     void this.sendSkillsUpdated();
@@ -2243,7 +2244,7 @@ export class Task {
   }
 
   private sendStateUpdated() {
-    void this.sendRequestContextInfo();
+    this.queueConnectorContextInfo();
     void this.sendTaskGitStatusUpdated();
     void this.sendUpdatedFilesUpdated();
     void this.sendContextFilesUpdated();
@@ -2679,7 +2680,7 @@ export class Task {
 
     // Send to connectors that listen to 'update-models-info'
     this.findMessageConnectors('update-models-info').forEach((connector) => connector.sendUpdateModelsInfoMessage(modelsInfo));
-    await this.sendRequestContextInfo();
+    this.queueConnectorContextInfo();
   }
 
   private async detectAndAddFilesFromPrompt(prompt: string): Promise<void> {
@@ -4274,15 +4275,23 @@ export class Task {
   }
 
   private debouncedUpdateContextInfo = debounce(async (checkContextFilesIncluded = false, checkRepoMapIncluded = false) => {
-    void this.sendRequestContextInfo();
+    this.queueConnectorContextInfo();
     await this.updateAgentEstimatedTokens(checkContextFilesIncluded, checkRepoMapIncluded);
   }, 500);
 
+  // Initial registration and the model-info round trip normally arrive together.
+  private queueConnectorContextInfo = debounce(() => void this.sendRequestContextInfo(), 250, { maxWait: 500 });
+
   private async sendRequestContextInfo() {
+    if (this.closed || this.findMessageConnectors('request-context-info').length === 0) {
+      return;
+    }
     const contextFiles = await this.getContextFiles();
-    this.findMessageConnectors('request-context-info').forEach((connector) =>
-      connector.sendRequestTokensInfoMessage(this.contextManager.toConnectorMessages(), contextFiles),
-    );
+    const connectors = this.findMessageConnectors('request-context-info');
+    if (!this.closed && connectors.length > 0) {
+      const { messages, truncated } = this.contextManager.toConnectorContextInfo();
+      connectors.forEach((connector) => connector.sendRequestTokensInfoMessage(messages, contextFiles, truncated));
+    }
   }
 
   public async updateAutocompletionData(words?: string[], force = false, useGit = true) {
@@ -5589,14 +5598,18 @@ ${error.stderr}`,
       };
     }
 
-    const rebaseState = await this.gitManager.getRebaseState(taskDir);
-    const uncommittedFiles = await this.gitManager.getUncommittedFiles(taskDir);
+    const [rebaseState, uncommittedFiles, lastCommit] = await Promise.all([
+      this.gitManager.getRebaseState(taskDir),
+      this.gitManager.getUncommittedFiles(taskDir),
+      this.gitManager.getLastCommit(taskDir),
+    ]);
 
     return {
       currentBranch: worktree?.branch || (await this.gitManager.getProjectMainBranch(taskDir).catch(() => '')),
       uncommittedFiles,
       rebaseState,
       worktree: worktreeStatus,
+      lastCommit,
     };
   }
 
@@ -6092,6 +6105,7 @@ ${error.stderr}`,
         name: 'Resolving Git error...',
         finished: false,
         interruptId,
+        ephemeral: true,
       },
     };
 

@@ -56,6 +56,7 @@ import {
   TerminalBufferData,
   TerminalData,
   TerminalExitData,
+  TerminalSession,
   TodoItem,
   TokensInfoData,
   ToolData,
@@ -1364,6 +1365,9 @@ export class BrowserApi implements ApplicationAPI {
     const response = await this.apiClient.get(`/terminal/${taskId}/all`);
     return response.data.terminals || [];
   }
+  getTerminalsForProject(baseDir: string): Promise<TerminalSession[]> {
+    return this.get('/project/terminals', { projectDir: baseDir });
+  }
   getTerminalBuffer(terminalId: string): Promise<TerminalBufferData> {
     return this.get(`/terminal/buffer/${encodeURIComponent(terminalId)}`);
   }
@@ -1815,6 +1819,16 @@ export class BrowserApi implements ApplicationAPI {
       forceRefresh,
       fetchOnly,
     });
+  }
+
+  async getExtensionReadme(extensionId: string, repositoryUrl: string, version?: string, readmePath?: string): Promise<string | null> {
+    const response = await this.get<{ content: string | null }>('/extensions/readme', {
+      extensionId,
+      repositoryUrl,
+      version,
+      readmePath,
+    });
+    return response.content;
   }
 
   installExtension(extensionId: string, repositoryUrl: string, projectDir?: string): Promise<ExtensionOperationResult> {

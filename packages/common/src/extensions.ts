@@ -215,7 +215,7 @@ export type ProviderToolApprovalHandler = (
 
 /**
  * Simplified provider strategy for extensions.
- * Only `createLlm` and `loadModels` are required.
+ * `loadModels` is required. Only providers with an execution engine may omit `createLlm`.
  * All other methods are optional and will use built-in defaults when omitted.
  */
 export interface ExtensionProviderStrategy {
@@ -247,17 +247,55 @@ export interface ExtensionProviderStrategy {
  * Definition of an LLM provider that can be registered by an extension.
  * The extension fully owns the provider config — it is not UI-editable.
  */
-export interface ProviderDefinition {
+interface BaseProviderDefinition {
   /** Unique provider identifier (e.g., 'my-provider') */
   id: string;
   /** Provider name — can be a new name or a built-in provider name to override it */
   name: string;
   /** Provider configuration (not UI-editable, extension-owned) */
   provider: { name: string; [key: string]: unknown };
-  /** Provider strategy implementation */
-  strategy: ExtensionProviderStrategy;
   /** Optional HTTP headers for API requests */
   headers?: Record<string, string>;
+}
+
+export type ProviderDefinition = BaseProviderDefinition &
+  (
+    | { executionEngine?: never; strategy: ExtensionProviderStrategy }
+    | { executionEngine: string; strategy: Omit<ExtensionProviderStrategy, 'createLlm'> & Partial<Pick<ExtensionProviderStrategy, 'createLlm'>> }
+  );
+
+export interface ExecutionRequest {
+  id: string;
+  mode: Mode;
+  prompt: string | null;
+  promptContext: PromptContext;
+  agentProfile?: AgentProfile;
+  providerProfile?: ProviderProfile;
+  model?: string;
+  systemPrompt?: string;
+  contextMessages: ContextMessage[];
+  contextFiles: ContextFile[];
+  activatedSkills: ContextMessage[];
+  images?: string[];
+  autonomyMode: AutonomyMode;
+  signal: AbortSignal;
+}
+
+export type ExecutionResult = { messages: ContextMessage[] } & ({ status: 'completed' | 'interrupted' } | { status: 'failed'; error: string });
+
+export interface ExecutionContext {
+  extension: ExtensionContext;
+  task: TaskContext;
+  /** Append a finalized message early. IDs repeated in the result are persisted only once. */
+  publishMessage(message: ContextMessage): Promise<void>;
+  requestApproval: ProviderToolApprovalHandler;
+}
+
+export interface ExecutionEngineDefinition {
+  /** Unique within the extension. Referenced by its modes and providers. */
+  id: string;
+  name: string;
+  execute(request: ExecutionRequest, context: ExecutionContext): Promise<ExecutionResult>;
 }
 
 /** Placement locations for extension UI components */
@@ -354,6 +392,8 @@ export interface ModelSelectorProps {
   className?: string;
   selectedModelId?: string | null;
   onChange: (model: Model | null) => void;
+  /** Include providers without a direct LLM for selectors that launch agent runs. */
+  includeEngineOnly?: boolean;
   /** Overrides the core catalog, including favorites. An empty array allows no models. */
   models?: Model[];
   /** Overrides provider labels and disabled state; defaults to core providers. */
@@ -1966,7 +2006,7 @@ export interface MemoryContext {
   getAllMemories(): Promise<MemoryEntry[]>;
 
   /**
-   * Check if the memory system is enabled and initialized
+   * Check if memory is enabled. Storage and embeddings initialize on demand.
    */
   isMemoryEnabled(): boolean;
 
@@ -2049,6 +2089,8 @@ export interface Extension {
    * Called when extension is loaded and when modes need to be refreshed
    */
   getModes?(context: ExtensionContext): ModeDefinition[];
+
+  getExecutionEngines?(context: ExtensionContext): ExecutionEngineDefinition[];
 
   // Agent registration
 

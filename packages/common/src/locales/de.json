@@ -494,7 +494,11 @@
     "useWebSearch": "Websuche verwenden",
     "useWebSearchTooltip": "Wenn aktiviert, verwendet das Modell das Websuche-Werkzeug von OpenAI, um aktuelle Informationen aus dem Internet abzurufen.",
     "storeResponses": "Antworten speichern",
-    "storeResponsesTooltip": "Wenn aktiviert, speichert OpenAI Antworten serverseitig, und Konversationen referenzieren sie beim Fortsetzen über die ID. Deaktivieren Sie dies, wenn Ihre OpenAI-Organisation Zero Data Retention (ZDR) verwendet — gespeicherte Elemente werden für ZDR-Organisationen nicht persistiert, und das Fortsetzen von Aufgaben würde mit 'Item with id not found' fehlschlagen. Wenn deaktiviert, laufen Anfragen im zustandslosen Modus, und Reasoning wird stattdessen über verschlüsselten Inhalt wiedergegeben."
+    "storeResponsesTooltip": "Wenn aktiviert, speichert OpenAI Antworten serverseitig, und Konversationen referenzieren sie beim Fortsetzen über die ID. Deaktivieren Sie dies, wenn Ihre OpenAI-Organisation Zero Data Retention (ZDR) verwendet — gespeicherte Elemente werden für ZDR-Organisationen nicht persistiert, und das Fortsetzen von Aufgaben würde mit 'Item with id not found' fehlschlagen. Wenn deaktiviert, laufen Anfragen im zustandslosen Modus, und Reasoning wird stattdessen über verschlüsselten Inhalt wiedergegeben.",
+    "apiType": "API-Typ",
+    "apiTypeTooltip": "Wählt aus, welcher API-Endpunkt für Anfragen verwendet wird: Chat Completions oder die Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "Basis-URL",
@@ -514,6 +518,8 @@
     "apiKey": "API-Schlüssel",
     "customBaseUrl": "Benutzerdefinierte Basis-URL",
     "thinkingBudget": "Thinking-Budget (Token)",
+    "thinkingBudgetDefault": "Modellstandard",
+    "thinkingBudgetTooltip": "Maximale Token-Anzahl für das Denken. Auf 0 setzen, um das Standardverhalten des Modells zu verwenden.",
     "includeThoughts": "Gedanken einbeziehen",
     "includeThoughtsTooltip": "Wenn aktiviert, wird der interne Gedankenprozess des Modells in die Konversation aufgenommen.",
     "useSearchGrounding": "Such-Grounding verwenden",
@@ -723,16 +729,40 @@
         "emptyHint": "Durchsuchen Sie den Tab „Verfügbar“, um Erweiterungen zu entdecken und zu installieren"
       },
       "available": {
-        "empty": "Alle verfügbaren Erweiterungen sind bereits installiert",
+        "empty": "Der Erweiterungskatalog ist leer.",
         "extensionsCount": "Erweiterungen",
         "installedCount": "installiert",
-        "installedExtensions": "installierte Erweiterungen"
+        "installedExtensions": "installierte Erweiterungen",
+        "allInstalled": "Alle verfügbaren Erweiterungen sind bereits installiert"
       },
       "search": {
-        "placeholder": "Erweiterungen suchen..."
+        "placeholder": "Erweiterungen suchen...",
+        "noMatches": "Keine Erweiterungen entsprechen deiner Suche oder deinen Filtern.",
+        "clear": "Filter zurücksetzen"
+      },
+      "create": {
+        "action": "Mit KI erstellen",
+        "invitation": "Nicht gefunden, was du suchst?",
+        "request": "Was soll die Erweiterung tun?",
+        "scope": "Geltungsbereich der Erweiterung",
+        "project": "Projekt — nur im ausgewählten Projekt",
+        "global": "Global — in allen Projekten",
+        "host": "Projekt für die Aufgabe",
+        "hint": "Startet eine neue KI-Aufgabe in diesem Projekt. Die erstellte Erweiterung wird automatisch geladen; aus dem Marketplace wird nichts installiert.",
+        "start": "Aufgabe starten",
+        "noProject": "Öffne zuerst ein Projekt und gehe dann zurück zu Einstellungen → Erweiterungen. Auch globale Erweiterungen benötigen ein Projekt für die Aufgabe.",
+        "taskName": "Erweiterung erstellen",
+        "projectPrompt": "Erstelle eine AiderDesk-Erweiterung nur für dieses Projekt ({{host}}).",
+        "globalPrompt": "Erstelle eine globale AiderDesk-Erweiterung für alle Projekte. {{host}} dient nur als Arbeitsumgebung für die Aufgabe.",
+        "requestPrefix": "Anfrage für die Erweiterung:",
+        "skillError": "Der integrierte Skill create-extension konnte nicht aktiviert werden. Prüfe, ob er deaktiviert ist oder ein anderer Skill denselben Namen hat.",
+        "startError": "Die Aufgabe konnte nicht gestartet werden. Prüfe, ob das Projekt noch verfügbar ist, und versuche es erneut.",
+        "pendingSettings": "Aufgabe gestartet. Speichere oder verwirf deine Einstellungsänderungen, um sie anzuzeigen."
       },
       "filters": "Filter",
       "noReadme": "Für diese Erweiterung ist keine README verfügbar.",
+      "loadingReadme": "README wird geladen...",
+      "readmeLoadError": "README konnte nicht geladen werden.",
       "source": {
         "allSources": "Alle Quellen",
         "official": "Offiziell",
@@ -1267,8 +1297,6 @@
       "style": "Nachrichtenstil",
       "styleFull": "Vollständig",
       "styleClean": "Schlicht",
-      "fullMessageRendering": "Vollständiges Nachrichten-Rendering verwenden (veraltet)",
-      "fullMessageRenderingTooltip": "Rendert alle Nachrichten im DOM ohne Virtualisierung. Kann die Leistung bei großen Konversationsverläufen beeinträchtigen.",
       "messageMap": "Nachrichtenkarte anzeigen"
     },
     "memory": {
@@ -2261,6 +2289,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Angeheftet",
+      "create": "Neue Aufgabengruppe",
+      "edit": "Aufgabengruppe bearbeiten",
+      "createNew": "Neue Gruppe erstellen",
+      "createTask": "Aufgabe in {{name}} erstellen",
+      "move": "In Gruppe verschieben",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "delete": "Gruppe löschen",
+      "actions": "Aktionen für {{name}}"
+    },
     "title": "Aufgaben",
     "noTasks": "Keine Aufgaben verfügbar",
     "deleteTask": "Aufgabe löschen",
@@ -2388,6 +2428,8 @@
     "mergeIntoBranch": "In Zweig zusammenführen...",
     "squashIntoBranch": "Squash & Merge in Zweig...",
     "applyUncommittedChanges": "Nicht committete Änderungen anwenden",
+    "mergeAndSwitchToLocal": "Zusammenführen und zu lokal wechseln",
+    "revertLastMerge": "Letzten Merge zurücksetzen",
     "mergeIntoBranchTooltip": "Führt alle Commits und nicht committeten Änderungen aus diesem Worktree in einen Zielzweig zusammen (erstellt einen Merge-Commit).",
     "squashIntoBranchTooltip": "Kombiniert alle Worktree-Commits und nicht committeten Änderungen zu einem einzigen neuen Commit auf einem Zielzweig.",
     "applyUncommittedChangesTooltip": "Wendet nur die nicht committeten Änderungen aus diesem Worktree auf den im Projektverzeichnis aktuell ausgecheckten Zweig an, ohne Commits zusammenzuführen.",

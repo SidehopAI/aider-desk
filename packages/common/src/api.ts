@@ -61,6 +61,7 @@ import {
   TerminalBufferData,
   TerminalData,
   TerminalExitData,
+  TerminalSession,
   TodoItem,
   TokensInfoData,
   ToolData,
@@ -219,6 +220,7 @@ export interface ApplicationAPI {
   // Extension operations
   getInstalledExtensions: (projectDir?: string) => Promise<InstalledExtension[]>;
   getAvailableExtensions: (repositories: string[], forceRefresh?: boolean, fetchOnly?: boolean) => Promise<AvailableExtension[]>;
+  getExtensionReadme: (extensionId: string, repositoryUrl: string, version?: string, readmePath?: string) => Promise<string | null>;
   installExtension: (extensionId: string, repositoryUrl: string, projectDir?: string) => Promise<ExtensionOperationResult>;
   uninstallExtension: (extensionId: string, projectDir?: string) => Promise<boolean>;
   updateExtension: (extensionId: string, repositoryUrl: string, projectDir?: string) => Promise<ExtensionOperationResult>;
@@ -349,6 +351,7 @@ export interface ApplicationAPI {
   closeTerminal: (terminalId: string) => Promise<boolean>;
   getTerminalForTask: (taskId: string) => Promise<string | null>;
   getAllTerminalsForTask: (taskId: string) => Promise<Array<{ id: string; taskId: string; baseDir: string; cols: number; rows: number }>>;
+  getTerminalsForProject: (baseDir: string) => Promise<TerminalSession[]>;
   getTerminalBuffer: (terminalId: string) => Promise<TerminalBufferData>;
 
   // Worktree merge operations

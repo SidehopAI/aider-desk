@@ -200,7 +200,7 @@ describe('Agent execution recovery', () => {
         { captureAgentRun: vi.fn() },
         {},
         { getSystemPrompt: vi.fn(async () => 'system') },
-        { dispatchEvent: fixture.dispatchEvent },
+        { getExecutionMode: vi.fn(), dispatchEvent: fixture.dispatchEvent },
       ] as unknown as ConstructorParameters<typeof Agent>),
     );
     vi.spyOn(

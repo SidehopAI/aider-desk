@@ -28,6 +28,9 @@ jobs:
       - name: Run lint
         run: npm run lint:check
 
+      - name: Check extension manifest
+        run: npm run extensions:manifest:check
+
       - name: Run typecheck
         run: npm run typecheck
 

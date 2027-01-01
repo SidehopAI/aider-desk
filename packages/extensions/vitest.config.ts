@@ -13,7 +13,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@aiderdesk/extensions': resolve(__dirname, 'extensions.d.ts'),
+      '@aiderdesk/extensions': resolve(__dirname, 'dist/index.js'),
     },
   },
 });

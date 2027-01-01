@@ -12,6 +12,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DefaultTaskState, type AgentProfile, type ContextMessage } from '@common/types';
 
+import type { ExecutionEngineDefinition } from '@common/extensions';
 import type { Task } from '@/task';
 
 vi.mock('@/logger');
@@ -38,6 +39,8 @@ const createAgent = (modelError?: Error) => {
   };
 
   const extensionManager = {
+    getExecutionMode: vi.fn(),
+    resolveExecutionEngine: vi.fn(),
     dispatchEvent: vi.fn(async (_eventName: string, event: Record<string, unknown>) => ({ ...event })),
   };
 
@@ -59,7 +62,7 @@ const createAgent = (modelError?: Error) => {
     agent['getAvailableTools'] = vi.fn(async () => ({}));
   }
 
-  return { agent, extensionManager };
+  return { agent, extensionManager, modelManager };
 };
 
 const createTask = () =>
@@ -72,6 +75,8 @@ const createTask = () =>
     getContextMessages: vi.fn(async () => []),
     getContextFiles: vi.fn(async () => []),
     addContextMessage: vi.fn(async () => {}),
+    createSkillMessages: vi.fn(),
+    setLastRunError: vi.fn(),
     addLogMessage: vi.fn(),
     updateTask: vi.fn(async () => {}),
   }) as unknown as Task;
@@ -225,5 +230,105 @@ describe('Agent.runAgent explicit skill activation', () => {
     await stopExpected(agent.runAgent(...args));
 
     expect(task.createSkillMessages).not.toHaveBeenCalled();
+  });
+});
+
+describe('Agent execution engines', () => {
+  const setup = () => {
+    const { agent, extensionManager, modelManager } = createAgent();
+    const task = createTask();
+    const provider = { ...modelManager.getProviders()[0], extensionId: 'owner', executionEngine: 'sdk', engineOnly: true };
+    modelManager.getProviders.mockReturnValue([provider]);
+    const execute = vi.fn<ExecutionEngineDefinition['execute']>().mockResolvedValue({ status: 'completed', messages: [] });
+    extensionManager.resolveExecutionEngine.mockReturnValue({ engine: { execute }, extension: { getTaskContext: () => ({ data: task.task }) } });
+    return { agent, task, execute, extensionManager, modelManager };
+  };
+
+  it('publishes the prompt, skills and streamed results once and delivers real history to hooks and callers', async () => {
+    const { agent, task, execute, extensionManager, modelManager } = setup();
+    const skill: ContextMessage = { id: 'skill', role: 'assistant', content: 'Skill' };
+    const reply: ContextMessage = { id: 'reply', role: 'assistant', content: 'Result' };
+    vi.mocked(task.createSkillMessages).mockResolvedValue([skill]);
+    execute.mockImplementation(async (request, context) => {
+      expect(agent.isRunning()).toBe(true);
+      expect(request).toMatchObject({ id: 'run', activatedSkills: [skill], model: profile.model, prompt: 'Hello' });
+      await context.publishMessage(reply);
+      return { status: 'completed', messages: [reply] };
+    });
+    const result = await agent.runAgent(
+      task,
+      profile,
+      'Hello',
+      'agent',
+      { id: 'run', userMessageId: 'prompt' },
+      [],
+      [],
+      undefined,
+      true,
+      undefined,
+      undefined,
+      ['test'],
+    );
+    expect(result.map((m) => m.id)).toEqual(['prompt', 'skill', 'reply']);
+    expect(vi.mocked(task.addContextMessage).mock.calls.map(([m]) => m)).toEqual(result);
+    expect(extensionManager.resolveExecutionEngine).toHaveBeenCalledWith(task, 'owner', 'sdk');
+    expect(extensionManager.dispatchEvent).toHaveBeenLastCalledWith(
+      'onAgentFinished',
+      expect.objectContaining({ aborted: false, resultMessages: result }),
+      task.project,
+      task,
+    );
+    expect(modelManager.createLlm).not.toHaveBeenCalled();
+    expect(agent.isRunning()).toBe(false);
+  });
+
+  it('supports a mode-owned engine without a profile and denies requests without a tool policy', async () => {
+    const { agent, task, execute, extensionManager } = setup();
+    extensionManager.getExecutionMode.mockReturnValue({ extensionId: 'mode-owner', mode: { executionEngine: 'runner' } });
+    execute.mockImplementation(async (_request, context) => {
+      const [approved] = await context.requestApproval('power---bash', {}, 'Execute?');
+      expect(approved).toBe(false);
+      return { status: 'completed', messages: [{ id: 'reply', role: 'assistant', content: 'Hello' }] };
+    });
+    const result = await agent.runAgent(task, null, null, 'custom', undefined, [], [], undefined, false);
+    expect(result).toHaveLength(1);
+    expect(extensionManager.resolveExecutionEngine).toHaveBeenCalledWith(task, 'mode-owner', 'runner');
+    expect(task.addContextMessage).not.toHaveBeenCalled();
+  });
+
+  it('rejects conflicting engine-only providers even when both owners use the same local id', async () => {
+    const { agent, task, execute, extensionManager } = setup();
+    extensionManager.getExecutionMode.mockReturnValue({ extensionId: 'another-owner', mode: { executionEngine: 'sdk' } });
+    await agent.runAgent(task, profile, 'Hello', 'custom');
+    expect(execute).not.toHaveBeenCalled();
+    expect(task.setLastRunError).toHaveBeenCalledWith(expect.stringContaining('cannot execute mode'));
+    expect(task.updateTask).toHaveBeenCalledWith({ state: DefaultTaskState.Interrupted });
+  });
+
+  it('interrupts active runs, preserves partial messages and releases the controller', async () => {
+    const { agent, task, execute, extensionManager } = setup();
+    task.task.state = DefaultTaskState.InProgress;
+    execute.mockImplementation(async ({ signal }, context) => {
+      await context.publishMessage({ id: 'partial', role: 'assistant', content: 'Partial' });
+      agent.interrupt();
+      signal.throwIfAborted();
+      throw new Error('Expected Stop to abort the engine');
+    });
+    const result = await agent.runAgent(task, profile, null);
+    expect(result.map((m) => m.id)).toEqual(['partial']);
+    expect(task.updateTask).toHaveBeenCalledWith({ state: DefaultTaskState.Interrupted });
+    expect(task.setLastRunError).not.toHaveBeenCalled();
+    expect(extensionManager.dispatchEvent).toHaveBeenLastCalledWith('onAgentFinished', expect.objectContaining({ aborted: true }), task.project, task);
+    expect(agent.isRunning()).toBe(false);
+  });
+
+  it('reports engine failures without starting the native model', async () => {
+    const { agent, task, execute, modelManager } = setup();
+    execute.mockResolvedValue({ status: 'failed', messages: [], error: 'SDK unavailable' });
+    await agent.runAgent(task, profile, 'Hello');
+    expect(task.setLastRunError).toHaveBeenCalledWith('SDK unavailable');
+    expect(task.updateTask).toHaveBeenCalledWith({ state: DefaultTaskState.Interrupted });
+    expect(modelManager.createLlm).not.toHaveBeenCalled();
+    expect(agent.isRunning()).toBe(false);
   });
 });

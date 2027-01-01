@@ -16,7 +16,7 @@ export type TerminalTab = {
 
 const EMPTY_TABS: TerminalTab[] = [];
 
-const getProjectKey = (sessionKey: string) => sessionKey.slice(0, sessionKey.lastIndexOf(':'));
+export const getProjectKey = (sessionKey: string) => sessionKey.slice(0, sessionKey.lastIndexOf(':'));
 
 const getNextTabValues = (tabsMap: Map<string, TerminalTab[]>, sessionKey: string) => {
   const projectKey = getProjectKey(sessionKey);
@@ -41,6 +41,7 @@ export const PINNED_SESSION_ID = '__pinned__';
 export const getPinnedSessionKey = (baseDir: string): string => getSessionKey(baseDir, PINNED_SESSION_ID);
 
 interface TerminalState {
+  restoringProjects: Set<string>;
   tabsMap: Map<string, TerminalTab[]>;
   activeTabMap: Map<string, string | null>;
   visibleMap: Map<string, boolean>;
@@ -74,6 +75,7 @@ const DEVTOOLS_OPTIONS = {
 export const useTerminalStore = createWithEqualityFn<TerminalStore>()(
   devtools(
     (set, get) => ({
+      restoringProjects: new Set(),
       tabsMap: new Map(),
       activeTabMap: new Map(),
       visibleMap: new Map(),

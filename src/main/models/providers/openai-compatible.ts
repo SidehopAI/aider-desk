@@ -1,6 +1,7 @@
 import { Model, ProviderProfile, ReasoningEffort, SettingsData, Reasoning, TlsPolicyRegistrar } from '@common/types';
-import { isOpenAiCompatibleProvider, LlmProvider, OpenAiCompatibleProvider } from '@common/agent';
+import { isOpenAiCompatibleProvider, LlmProvider, OpenAiApiType, OpenAiCompatibleProvider } from '@common/agent';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import { createOpenAI } from '@ai-sdk/openai';
 
 import type { JSONValue, SharedV4ProviderOptions } from '@ai-sdk/provider';
 import type { LanguageModel, ToolSet } from 'ai';
@@ -143,6 +144,17 @@ const createOpenAiCompatibleLlm = (
 
   const providerOverrides = model.providerOverrides as Partial<OpenAiCompatibleProvider> | undefined;
   const trackTokenUsage = providerOverrides?.trackTokenUsage ?? provider.trackTokenUsage;
+  const apiType = providerOverrides?.apiType ?? provider.apiType;
+
+  if (apiType === OpenAiApiType.Responses) {
+    // The openai-compatible SDK only supports chat completions; use the OpenAI SDK for the Responses API
+    const openAIProvider = createOpenAI({
+      apiKey,
+      baseURL: baseUrl,
+      headers: profile.headers,
+    });
+    return openAIProvider.responses(model.id);
+  }
 
   // Use createOpenAICompatible to get a provider instance, then get the model
   const compatibleProvider = createOpenAICompatible({
@@ -167,6 +179,9 @@ const getOpenAiCompatibleProviderOptions = (provider: LlmProvider, model: Model,
   const providerOverrides = model.providerOverrides as Partial<OpenAiCompatibleProvider> | undefined;
   const reasoningEffort = providerOverrides?.reasoningEffort ?? openAiCompatibleProvider.reasoningEffort;
   const extraBody = providerOverrides?.extraBody ?? openAiCompatibleProvider.extraBody;
+  const apiType = providerOverrides?.apiType ?? openAiCompatibleProvider.apiType;
+  // The Responses API goes through the @ai-sdk/openai provider, which expects the 'openai' options key
+  const providerOptionsKey = apiType === OpenAiApiType.Responses ? 'openai' : provider.name;
 
   const providerOptions: Record<string, JSONValue> = {};
 
@@ -194,7 +209,7 @@ const getOpenAiCompatibleProviderOptions = (provider: LlmProvider, model: Model,
       hasExtraBody: !!extraBody,
     });
     return {
-      [provider.name]: providerOptions,
+      [providerOptionsKey]: providerOptions,
     } satisfies SharedV4ProviderOptions;
   }
 

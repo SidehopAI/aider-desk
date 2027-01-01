@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useMemo } from 'react';
 import { Model } from '@common/types';
 import { ModelSelectorProps } from '@common/extensions';
 import { getProviderModelId } from '@common/agent';
+import { extractProviderModel } from '@common/utils';
 
 import { ModelSelector, ModelSelectorRef } from '@/components/ModelSelector';
 import { useModelProviders } from '@/contexts/ModelProviderContext';
@@ -19,6 +20,7 @@ export const ModelSelectorWrapper = forwardRef<ModelSelectorRef, Props>(
       labelOnNull,
       skipPreferredModelsUpdate,
       usePortal,
+      includeEngineOnly = false,
       models: modelsOverride,
       providers: providersOverride,
       preferredModels,
@@ -27,18 +29,25 @@ export const ModelSelectorWrapper = forwardRef<ModelSelectorRef, Props>(
     ref,
   ) => {
     const catalog = useModelProviders();
-    const models = modelsOverride ?? catalog.models;
     const providers = providersOverride ?? catalog.providers;
+    const excludedProviders = useMemo(
+      () => new Set(providers.filter((provider) => !includeEngineOnly && provider.engineOnly).map((provider) => provider.id)),
+      [includeEngineOnly, providers],
+    );
+    const models = useMemo(() => {
+      const available = modelsOverride ?? catalog.models;
+      return excludedProviders.size ? available.filter((model) => !excludedProviders.has(model.providerId)) : available;
+    }, [catalog.models, modelsOverride, excludedProviders]);
     const globalPreferredModelIds = useSettingsStore((state) => state.settings?.preferredModels) ?? [];
     const saveSettings = useSaveSettings();
     const preferredModelIds = preferredModels ?? globalPreferredModelIds;
     const visiblePreferredModelIds = useMemo(() => {
       if (modelsOverride === undefined) {
-        return preferredModelIds;
+        return excludedProviders.size ? preferredModelIds.filter((id) => !excludedProviders.has(extractProviderModel(id)[0])) : preferredModelIds;
       }
-      const modelIds = new Set(modelsOverride.map(getProviderModelId));
+      const modelIds = new Set(models.map(getProviderModelId));
       return preferredModelIds.filter((id) => modelIds.has(id));
-    }, [modelsOverride, preferredModelIds]);
+    }, [models, modelsOverride, preferredModelIds, excludedProviders]);
 
     const updatePreferredModels = useCallback(
       (model: string) => {

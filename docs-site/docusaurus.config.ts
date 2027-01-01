@@ -1,3 +1,4 @@
+import { releasesPlugin } from './plugins/releases';
 import { extensionsPlugin } from './plugins/extensions';
 import { themes as prismThemes } from 'prism-react-renderer';
 
@@ -48,6 +49,10 @@ const config: Config = {
   projectName: 'aider-desk',
   trailingSlash: false,
 
+  customFields: {
+    posthogApiKey: process.env.POSTHOG_PUBLIC_API_KEY ?? '',
+  },
+
   onBrokenLinks: 'throw',
 
   // Even if you don't use internationalization, you can use this field to set
@@ -85,6 +90,7 @@ const config: Config = {
   ],
 
   plugins: [
+    releasesPlugin,
     extensionsPlugin,
     ['@docusaurus/plugin-client-redirects', { redirects: [{ from: '/docs/extensions/extensions-gallery', to: '/extensions' }] }],
   ],
@@ -114,7 +120,7 @@ const config: Config = {
       title: 'AiderDesk',
       logo: {
         alt: 'AiderDesk Logo',
-        src: '/img/icon.png',
+        src: '/img/home/mark.png',
         href: '/',
       },
       items: [
@@ -144,6 +150,12 @@ const config: Config = {
     },
     footer: {
       style: 'dark',
+      links: [
+        {
+          label: 'Privacy Policy',
+          to: '/privacy',
+        },
+      ],
       copyright: `Copyright © ${new Date().getFullYear()} Magiksoft s.r.o.`,
     },
     prism: {

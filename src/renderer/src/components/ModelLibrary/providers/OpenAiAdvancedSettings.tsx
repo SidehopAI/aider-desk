@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { OpenAiProvider } from '@common/agent';
+import { OpenAiApiType, OpenAiProvider } from '@common/agent';
 import { ReasoningEffort } from '@common/types';
 
 import { Select, Option } from '@/components/common/Select';
@@ -17,6 +17,12 @@ export const OpenAiAdvancedSettings = ({ provider, onChange }: Props) => {
   const reasoningEffort = provider.reasoningEffort || ReasoningEffort.None;
   const useWebSearch = provider.useWebSearch ?? false;
   const store = provider.store ?? true;
+  const apiType = provider.apiType ?? OpenAiApiType.Responses;
+
+  const apiTypeOptions: Option[] = [
+    { value: OpenAiApiType.Responses, label: t('openai.apiTypeResponses') },
+    { value: OpenAiApiType.ChatCompletions, label: t('openai.apiTypeChatCompletions') },
+  ];
 
   const reasoningOptions: Option[] = [
     { value: ReasoningEffort.None, label: t('reasoningEffort.none') },
@@ -31,6 +37,13 @@ export const OpenAiAdvancedSettings = ({ provider, onChange }: Props) => {
     onChange({
       ...provider,
       reasoningEffort: value as ReasoningEffort,
+    });
+  };
+
+  const handleApiTypeChange = (value: string) => {
+    onChange({
+      ...provider,
+      apiType: value as OpenAiApiType,
     });
   };
 
@@ -50,6 +63,18 @@ export const OpenAiAdvancedSettings = ({ provider, onChange }: Props) => {
 
   return (
     <div className="space-y-4">
+      <Select
+        label={
+          <div className="flex items-center font-medium">
+            <span>{t('openai.apiType')}</span>
+            <InfoIcon className="ml-1" tooltip={t('openai.apiTypeTooltip')} />
+          </div>
+        }
+        value={apiType}
+        onChange={handleApiTypeChange}
+        options={apiTypeOptions}
+      />
+
       <Select label={t('reasoningEffort.label')} value={reasoningEffort} onChange={handleReasoningEffortChange} options={reasoningOptions} />
 
       <div className="flex items-center space-x-2">

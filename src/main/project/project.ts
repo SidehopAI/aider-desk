@@ -257,6 +257,7 @@ export class Project {
 
     const taskData: Partial<TaskData> = {
       ...initialTaskData,
+      currentMode: params?.mode ?? initialTaskData.currentMode,
     };
 
     // Allow extensions to modify initial task data before task is created
@@ -652,6 +653,17 @@ export class Project {
 
       // Then delete the parent task
       await this.deleteTaskInternal(taskId);
+
+      const settings = this.getProjectSettings();
+      const taskGroups = settings.taskGroups;
+      if (taskGroups?.groups.length) {
+        const deleted = new Set([taskId, ...descendantIds]);
+        if (taskGroups.groups.some((group) => group.taskIds.some((id) => deleted.has(id)))) {
+          const groups = taskGroups.groups.map((group) => ({ ...group, taskIds: group.taskIds.filter((id) => !deleted.has(id)) }));
+          const updated = this.store.saveProjectSettings(this.baseDir, { ...settings, taskGroups: { ...taskGroups, groups } });
+          this.eventManager.sendProjectSettingsUpdated(this.baseDir, updated);
+        }
+      }
 
       logger.info('Successfully deleted task with subtasks', {
         baseDir: this.baseDir,

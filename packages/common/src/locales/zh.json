@@ -493,6 +493,10 @@
     "baseUrlPlaceholder": "例如 http://localhost:8080/v1",
     "useWebSearch": "使用网络搜索",
     "useWebSearchTooltip": "启用后，模型将使用 OpenAI 的网络搜索工具来访问互联网上的当前信息。",
+    "apiType": "API 类型",
+    "apiTypeTooltip": "选择用于请求的 API 端点：Chat Completions 或 Responses API。",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API",
     "storeResponses": "存储响应",
     "storeResponsesTooltip": "启用后，OpenAI 会在服务端存储响应，恢复任务时将通过 ID 引用这些响应。如果您的 OpenAI 组织使用零数据保留（ZDR），请禁用此选项——ZDR 组织不会持久化存储的项目，恢复任务将失败并提示“找不到具有该 ID 的项目”。禁用后，请求将以无状态模式运行，通过加密内容回放推理数据。"
   },
@@ -576,6 +580,8 @@
     "apiKey": "API 密钥",
     "customBaseUrl": "自定义基础 URL",
     "thinkingBudget": "思考预算 (令牌)",
+    "thinkingBudgetDefault": "模型默认",
+    "thinkingBudgetTooltip": "思考的最大令牌数。设为 0 将使用模型的默认行为。",
     "includeThoughts": "包含思考过程",
     "includeThoughtsTooltip": "启用后，代理的内部思考过程将包含在对话历史中，这有助于调试或理解其决策。",
     "useSearchGrounding": "使用搜索基础",
@@ -731,16 +737,40 @@
         "emptyHint": "浏览「可用」选项卡以发现并安装扩展"
       },
       "available": {
-        "empty": "所有可用扩展都已安装",
+        "empty": "扩展目录为空。",
         "extensionsCount": "扩展",
         "installedCount": "已安装",
-        "installedExtensions": "已安装扩展"
+        "installedExtensions": "已安装扩展",
+        "allInstalled": "所有可用扩展都已安装"
       },
       "search": {
-        "placeholder": "搜索扩展..."
+        "placeholder": "搜索扩展...",
+        "noMatches": "没有符合搜索或筛选条件的扩展。",
+        "clear": "清除筛选条件"
+      },
+      "create": {
+        "action": "使用 AI 创建",
+        "invitation": "找不到想要的扩展？",
+        "request": "你希望扩展实现什么功能？",
+        "scope": "扩展的适用范围",
+        "project": "项目 — 仅在所选项目中使用",
+        "global": "全局 — 在所有项目中使用",
+        "host": "运行任务的项目",
+        "hint": "将在此项目中启动新的 AI 任务。创建的扩展会自动加载；市场不会自动安装任何内容。",
+        "start": "启动任务",
+        "noProject": "请先打开一个项目，然后返回「设置 → 扩展」。即使是全局扩展，也需要一个项目来运行任务。",
+        "taskName": "创建扩展",
+        "projectPrompt": "请创建一个仅适用于此项目（{{host}}）的 AiderDesk 扩展。",
+        "globalPrompt": "请为所有项目创建一个全局 AiderDesk 扩展。{{host}} 仅用于运行任务。",
+        "requestPrefix": "扩展需求：",
+        "skillError": "无法激活内置的 create-extension 技能。请检查该技能是否已禁用，或是否存在同名技能。",
+        "startError": "无法启动任务。请确认项目仍然可用，然后重试。",
+        "pendingSettings": "任务已启动。保存或取消设置更改后即可查看任务。"
       },
       "filters": "筛选",
       "noReadme": "此扩展没有可用的 README。",
+      "loadingReadme": "正在加载 README...",
+      "readmeLoadError": "无法加载 README。",
       "source": {
         "allSources": "所有来源",
         "official": "官方",
@@ -1208,8 +1238,6 @@
       "style": "消息样式",
       "styleFull": "完整",
       "styleClean": "简洁",
-      "fullMessageRendering": "使用完整消息渲染（旧版）",
-      "fullMessageRenderingTooltip": "在 DOM 中渲染所有消息而不使用虚拟化。在对话历史较多时可能影响性能。",
       "messageMap": "显示消息地图"
     },
     "memory": {
@@ -2269,6 +2297,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "已置顶",
+      "create": "新建任务组",
+      "edit": "编辑任务组",
+      "createNew": "创建新组",
+      "createTask": "在「{{name}}」中创建任务",
+      "move": "移动到组",
+      "up": "上移",
+      "down": "下移",
+      "delete": "删除组",
+      "actions": "{{name}} 的操作"
+    },
     "title": "任务",
     "noTasks": "没有可用的任务",
     "deleteTask": "删除任务",
@@ -2396,6 +2436,8 @@
     "mergeIntoBranch": "合并到分支...",
     "squashIntoBranch": "压缩并合并到分支...",
     "applyUncommittedChanges": "应用未提交的更改",
+    "mergeAndSwitchToLocal": "合并并切换到本地",
+    "revertLastMerge": "撤销上次合并",
     "mergeIntoBranchTooltip": "将此工作树的所有提交和未提交更改合并到目标分支中（创建合并提交）。",
     "squashIntoBranchTooltip": "将所有工作树提交和未提交更改压缩为目标分支上的单个新提交。",
     "applyUncommittedChangesTooltip": "仅将此工作树的未提交更改应用到项目目录当前检出的分支，不合并任何提交。",

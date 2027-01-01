@@ -494,7 +494,11 @@
     "useWebSearch": "Use Web Search",
     "useWebSearchTooltip": "When enabled, the model will use OpenAI's web search tool to access current information from the internet.",
     "storeResponses": "Store responses",
-    "storeResponsesTooltip": "When enabled, OpenAI stores responses server-side and conversations reference them by ID when resuming. Disable this if your OpenAI organization uses Zero Data Retention (ZDR) — stored items are not persisted for ZDR organizations and resuming tasks would fail with 'Item with id not found'. When disabled, requests run in stateless mode and reasoning is replayed via encrypted content instead."
+    "storeResponsesTooltip": "When enabled, OpenAI stores responses server-side and conversations reference them by ID when resuming. Disable this if your OpenAI organization uses Zero Data Retention (ZDR) — stored items are not persisted for ZDR organizations and resuming tasks would fail with 'Item with id not found'. When disabled, requests run in stateless mode and reasoning is replayed via encrypted content instead.",
+    "apiType": "API Type",
+    "apiTypeTooltip": "Selects which API endpoint is used for requests: Chat Completions or the Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "Base URL",
@@ -514,6 +518,8 @@
     "apiKey": "API Key",
     "customBaseUrl": "Custom Base URL",
     "thinkingBudget": "Thinking budget (tokens)",
+    "thinkingBudgetDefault": "Model default",
+    "thinkingBudgetTooltip": "Maximum tokens for thinking. Set to 0 to use the model's default behavior.",
     "includeThoughts": "Include thoughts",
     "includeThoughtsTooltip": "When enabled, the model's internal thought process will be included in the conversation.",
     "useSearchGrounding": "Use Search grounding",
@@ -731,16 +737,40 @@
         "emptyHint": "Browse the Available tab to discover and install extensions"
       },
       "available": {
-        "empty": "All available extensions are already installed",
+        "empty": "The extension catalog is empty.",
         "extensionsCount": "extensions",
         "installedCount": "installed",
-        "installedExtensions": "installed extensions"
+        "installedExtensions": "installed extensions",
+        "allInstalled": "All available extensions are already installed"
       },
       "search": {
-        "placeholder": "Search extensions..."
+        "placeholder": "Search extensions...",
+        "noMatches": "No extensions match your search or filters.",
+        "clear": "Clear filters"
+      },
+      "create": {
+        "action": "Create with AI",
+        "invitation": "Can't find what you're looking for?",
+        "request": "What should the extension do?",
+        "scope": "Extension scope",
+        "project": "Project — only in the selected project",
+        "global": "Global — in all projects",
+        "host": "Project to run the task in",
+        "hint": "Starts a new AI task in this project. The created extension is loaded automatically; nothing is installed from the marketplace.",
+        "start": "Start task",
+        "noProject": "Open a project first, then return to Settings → Extensions. Even global extensions need a project to host the task.",
+        "taskName": "Create an extension",
+        "projectPrompt": "Create an AiderDesk extension for this project only ({{host}}).",
+        "globalPrompt": "Create a global AiderDesk extension for all projects. {{host}} only hosts the task.",
+        "requestPrefix": "Request for extension:",
+        "skillError": "Could not activate the built-in create-extension skill. Check whether it is disabled or another skill has the same name.",
+        "startError": "Could not start the task. Check that the project is still available and try again.",
+        "pendingSettings": "Task started. Save or cancel your settings changes to view it."
       },
       "filters": "Filters",
       "noReadme": "No README available for this extension.",
+      "loadingReadme": "Loading README...",
+      "readmeLoadError": "Could not load README.",
       "source": {
         "allSources": "All sources",
         "official": "Official",
@@ -1275,8 +1305,6 @@
       "style": "Message style",
       "styleFull": "Full",
       "styleClean": "Clean",
-      "fullMessageRendering": "Use full message rendering (Legacy)",
-      "fullMessageRenderingTooltip": "Renders all messages in the DOM without virtualization. May impact performance with large conversation histories.",
       "messageMap": "Show message map"
     },
     "memory": {
@@ -2269,6 +2297,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Pinned",
+      "create": "New task group",
+      "edit": "Edit task group",
+      "createNew": "Create new group",
+      "createTask": "Create task in {{name}}",
+      "move": "Move to group",
+      "up": "Move up",
+      "down": "Move down",
+      "delete": "Delete group",
+      "actions": "Actions for {{name}}"
+    },
     "title": "Tasks",
     "noTasks": "No tasks available",
     "deleteTask": "Delete task",
@@ -2396,6 +2436,8 @@
     "mergeIntoBranch": "Merge into branch...",
     "squashIntoBranch": "Squash & merge into branch...",
     "applyUncommittedChanges": "Apply uncommitted changes",
+    "mergeAndSwitchToLocal": "Merge and switch to local",
+    "revertLastMerge": "Revert last merge",
     "mergeIntoBranchTooltip": "Merges all commits and uncommitted changes from this worktree into a target branch (creates a merge commit).",
     "squashIntoBranchTooltip": "Combines all worktree commits and uncommitted changes into a single new commit on a target branch.",
     "applyUncommittedChangesTooltip": "Applies only uncommitted changes from this worktree to the branch currently checked out in the project directory, without merging any commits.",

@@ -2,12 +2,43 @@
 
 ## [UNRELEASED]
 
+- added batch state change for selected tasks in the task sidebar multiselect menu, with a state submenu that opens outside the sidebar to stay visible at narrow widths
+- fixed the `file_edit` power tool changing line endings on untouched lines and stripping leading backslashes, which could cause it to edit the wrong text
+- added prefilling of the commit message with the full last commit message (subject, body and trailers) when using the Amend option in the updated files diff
+- fixed a flicker when newly sent messages appeared in chat, especially the first message in an empty task
+- added custom task groups in the task sidebar with colors, collapse, reordering, drag-and-drop task assignment, multiselect menu support, and persistence per project across app restarts
+- added contextual worktree actions at the bottom of the updated files section, suggesting rebase from the base branch, merge and switch to local, squash merge, apply uncommitted changes or revert last merge based on the current worktree state
+- removed the legacy non-virtual message rendering option (`fullMessageRendering` setting); messages are always rendered with the virtualized list, including the readonly task view
+- kept ephemeral agent groups (conflict resolution) visible as their own cards in zen view mode instead of hiding them inside the collapsed activity group
+- fixed stdio MCP servers failing to start when AiderDesk was launched from the macOS Dock and couldn't find `npx`, `uvx`, or other tools on the shell PATH
+- fixed stale diffs in Updated Files after subsequent edits, even when the number of added and deleted lines stayed the same
+
+## [0.98.0]
+
 - streamlined default system prompt, workflow template, important reminders, and skill/memory tool descriptions into concise Markdown to reduce token usage while preserving autonomy-mode planning, memory reminders, and tool behavior
 - added a count badge on the terminal button in the task control bar showing the number of currently open terminals
 - added responsive overflow menu for extension UI components in the top bar on small devices, collapsing them behind a ⋯ button instead of rendering inline
 - fixed connector disconnecting on aider's first commit in a new repository by diffing root commits against git's empty tree instead of the nonexistent `<hash>~1` parent
 - fixed providers rejecting subsequent requests with a 400 when truncated bash output or JSON previews split an emoji surrogate pair
 - fixed recreating missing project folders on startup or task creation and added options to locate the folder, retry, or close the project (Thanks @imssurya)
+- removed hardcoded temperature defaults from provider model loading (mistral, zai-plan, vertex-ai, gemini, openrouter, requesty, opencode, openai) so provider defaults are used unless temperature is set in model settings
+- added Create with AI in the Extensions marketplace with an invitation to create a missing extension when search has no matches
+- improved the built-in create-extension skill to recognize everyday requests for reusable project actions and commands without extension terminology, guide scope selection, code review and validation before installation, and include a tested `/show-title` single-file command template
+- removed gpt-tokenizer dependency and switched token estimation to a UTF-8 byte-length heuristic to reduce idle memory
+- added extension execution engines for running external agents through custom modes and providers, with support for streaming, cancellation, and conversation history
+- fixed `config.json` corruption on nearly-full disks when `conf`/`atomically` performed a partial write that silently truncated the file
+- added API type setting (Chat Completions or Responses API) to the OpenAI and OpenAI Compatible providers, configurable per provider profile and per model override
+- improved onboarding provider setup by replacing Back/Next with always-visible Cancel/Save in the bottom panel while configuring a provider, removing the need to scroll to find Save
+- removed Create with AI from the extensions marketplace during onboarding, hiding the action in the header and the no-match state
+- fixed conversation history being cleared or lost when agent compaction fails or is cancelled
+- fixed audio from autoplaying media (e.g. YouTube videos) playing briefly when fetching a URL by muting the hidden scraping window
+- improved extension discovery to be manifest-first, avoiding git operations and TypeScript parsing during startup by preloading official and community manifests over HTTP with Git-based scanning kept as an on-demand fallback
+- added lazy README loading in the extensions details dialog with manifest-relative link and image resolution
+- added a deterministic generator with CI drift check for `packages/extensions/extensions.json` and documented the manifest format and community repository setup
+- updated Gemini and Vertex AI providers to include thoughts by default and treat a thinking budget of 0 as the model default instead of sending 0 to the API
+- added automatic reconnection to running terminals after UI reloads, preserving tab names, order, pins, active tab, and panel visibility
+- fixed task state action buttons wrapping their labels mid-word and the description collapsing to one letter per line on narrow panels by wrapping the buttons as a single group to a second row
+- fixed Aider connector reconnect loops that could cause typing lag in long conversations by limiting the size of automatic context updates
 - added Sidehop as first-class provider
 
 ## [0.97.0]

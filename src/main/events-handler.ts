@@ -917,6 +917,10 @@ export class EventsHandler {
     return this.terminalManager.getTerminalBuffer(terminalId);
   }
 
+  getTerminalsForProject(baseDir: string) {
+    return this.terminalManager.getTerminalsForProject(baseDir);
+  }
+
   getTerminalsForTask(taskId: string): {
     id: string;
     taskId: string;
@@ -1689,6 +1693,10 @@ export class EventsHandler {
 
   async getAvailableExtensions(repositories: string[], forceRefresh?: boolean, fetchOnly?: boolean) {
     return await this.extensionManager.getAvailableExtensions(repositories, forceRefresh, fetchOnly);
+  }
+
+  async getExtensionReadme(extensionId: string, repositoryUrl: string, version?: string, readmePath?: string): Promise<string | null> {
+    return await this.extensionManager.getExtensionReadme(extensionId, repositoryUrl, version, readmePath);
   }
 
   async installExtension(extensionId: string, repositoryUrl: string, projectDir?: string): Promise<ExtensionOperationResult> {

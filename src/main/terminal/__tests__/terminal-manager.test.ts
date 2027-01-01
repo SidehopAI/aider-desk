@@ -51,3 +51,19 @@ it('transfers a live terminal to the task that unpins it for events and cleanup'
   exit({ exitCode: 0 });
   expect(sendTerminalExit).toHaveBeenCalledWith(expect.objectContaining({ terminalId, taskId: 'task-2' }));
 });
+
+it('lists only live session metadata for the requested project, including pins from deleted tasks', async () => {
+  const manager = new TerminalManager({} as EventManager);
+  const first = await manager.createTerminal('/project', '/project/worktree', 'task-1');
+  const shared = await manager.createTerminal('/project', '/project', 'task-2', 80, 24, true);
+  await manager.createTerminal('/other', '/other', 'task-1');
+  manager.closeTerminalsForTask('task-2');
+
+  expect(manager.getTerminalsForProject('/project')).toEqual([
+    { id: first, taskId: 'task-1', pinned: false },
+    { id: shared, taskId: 'task-2', pinned: true },
+  ]);
+  manager.closeTerminal(first);
+  manager.setTerminalPinned(shared, false, 'task-3');
+  expect(manager.getTerminalsForProject('/project')).toEqual([{ id: shared, taskId: 'task-3', pinned: false }]);
+});

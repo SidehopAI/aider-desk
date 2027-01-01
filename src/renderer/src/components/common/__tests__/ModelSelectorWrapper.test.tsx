@@ -40,6 +40,33 @@ describe('ModelSelectorWrapper catalogs and preferences', () => {
     expect(screen.getByRole('button', { name: 'chat' })).toBeInTheDocument();
   });
 
+  it('hides engine-only models and their favorites by default in custom catalogs', () => {
+    const engine = { ...providers[0], id: 'engine', engineOnly: true };
+    useSettingsStore.setState({ settings: { preferredModels: ['engine/auto'] } as SettingsData });
+    render(
+      <ModelSelectorWrapper
+        selectedModelId={null}
+        onChange={vi.fn()}
+        providers={[...providers, engine]}
+        models={[...models, { providerId: 'engine', id: 'auto' }]}
+      />,
+    );
+    openSelector();
+    expect(screen.queryByText(/auto/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'chat' })).toBeInTheDocument();
+  });
+
+  it('keeps other favorites and only shows engine-only favorites when opted in', () => {
+    const engine = { ...providers[0], id: 'engine', name: 'External', engineOnly: true };
+    const props = { selectedModelId: null, onChange: vi.fn(), providers: [...providers, engine], preferredModels: ['engine/auto', 'local/unknown'] };
+    const { rerender } = render(<ModelSelectorWrapper {...props} />);
+    openSelector();
+    expect(screen.queryByText(/auto/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'unknown (Local catalog)' })).toBeInTheDocument();
+    rerender(<ModelSelectorWrapper {...props} includeEngineOnly />);
+    expect(screen.getByRole('button', { name: 'auto (External)' })).toBeInTheDocument();
+  });
+
   it('keeps legacy core favorite updates on selection', async () => {
     const onChange = vi.fn();
     render(<ModelSelectorWrapper selectedModelId={null} onChange={onChange} />);

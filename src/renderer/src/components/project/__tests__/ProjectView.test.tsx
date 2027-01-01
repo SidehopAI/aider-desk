@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefaultTaskState, TaskCreatedData, TaskData, TaskStateData } from '@common/types';
+import { DefaultTaskState, ProjectSettingsSchema, TaskCreatedData, TaskData, TaskStateData } from '@common/types';
 import { HotkeysProvider } from 'react-hotkeys-hook';
 
 import { ProjectView } from '../ProjectView';
 
+import { getPinnedSessionKey, getSessionKey, useTerminalStore } from '@/stores/terminalStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { releaseTaskFiles } from '@/stores/taskFilesStore';
 import { useApi } from '@/contexts/ApiContext';
@@ -103,28 +104,32 @@ interface TaskSidebarMockProps {
   tasks: TaskData[];
   onTaskSelect: (taskId: string) => void;
   deleteTask?: (taskId: string) => Promise<void>;
+  createNewTask: (parentId?: string, groupId?: string) => void;
 }
 
 // Mock components
 vi.mock('@/components/project/TaskSidebar/TaskSidebar', async () => {
   const { forwardRef, useImperativeHandle } = await import('react');
-  const TaskSidebar = forwardRef(({ loading, tasks, onTaskSelect, projectDir, showArchived, onShowArchivedChange }: TaskSidebarMockProps, ref) => {
-    useImperativeHandle(ref, () => ({
-      startRenaming: taskSidebarMock.startRenaming,
-    }));
-    return (
-      <div data-testid="task-sidebar" aria-busy={loading}>
-        <button data-testid={`archive-toggle-${projectDir}`} onClick={() => onShowArchivedChange(!showArchived)}>
-          Toggle archives
-        </button>
-        {tasks.map((task) => (
-          <button key={task.id} onClick={() => onTaskSelect(task.id)} data-testid={`task-${task.id}`}>
-            {task.name}
+  const TaskSidebar = forwardRef(
+    ({ loading, tasks, onTaskSelect, projectDir, showArchived, onShowArchivedChange, createNewTask }: TaskSidebarMockProps, ref) => {
+      useImperativeHandle(ref, () => ({
+        startRenaming: taskSidebarMock.startRenaming,
+      }));
+      return (
+        <div data-testid="task-sidebar" aria-busy={loading}>
+          <button data-testid={`archive-toggle-${projectDir}`} onClick={() => onShowArchivedChange(!showArchived)}>
+            Toggle archives
           </button>
-        ))}
-      </div>
-    );
-  });
+          <button onClick={() => createNewTask(undefined, 'work')}>Create in Work</button>
+          {tasks.map((task) => (
+            <button key={task.id} onClick={() => onTaskSelect(task.id)} data-testid={`task-${task.id}`}>
+              {task.name}
+            </button>
+          ))}
+        </div>
+      );
+    },
+  );
   return { TaskSidebar, COLLAPSED_WIDTH: 44, EXPANDED_WIDTH: 256 };
 });
 
@@ -235,6 +240,63 @@ describe('ProjectView', () => {
       expect(mockApi.startProject).toHaveBeenCalledWith(projectDir);
       expect(mockApi.getTasks).toHaveBeenCalledWith(projectDir, false);
     });
+  });
+
+  it('restores the live terminal layout after a reload without starting or closing shells', async () => {
+    const task = getSessionKey(projectDir, 'task-1');
+    const pinned = getPinnedSessionKey(projectDir);
+    const view = render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().restoringProjects.has(projectDir)).toBe(false));
+    const store = useTerminalStore.getState();
+    const server = store.addTab(task);
+    store.setTabPtyId(task, server, 'server');
+    store.renameTab(task, server, 'Dev server');
+    store.moveTab(task, pinned, server, true);
+    const shell = store.addTab(task);
+    store.setTabPtyId(task, shell, 'shell');
+    store.reorderTab(task, shell, server);
+    store.setActiveTab(task, shell);
+    store.setVisible(task, false);
+    view.unmount();
+    expect(useTerminalStore.getState().tabsMap.has(task)).toBe(false);
+
+    mockApi.getTerminalsForProject.mockResolvedValueOnce([
+      { id: 'shell', taskId: 'task-1', pinned: false },
+      { id: 'server', taskId: 'deleted-task', pinned: true },
+      { id: 'other', taskId: 'task-2', pinned: false },
+    ]);
+    render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().tabsMap.has(task)).toBe(true));
+    expect(mockApi.getTerminalsForProject).toHaveBeenCalledWith(projectDir);
+    const { tabsMap, activeTabMap, visibleMap } = useTerminalStore.getState();
+    expect(tabsMap.get(task)).toEqual([{ id: shell, ptyId: 'shell', number: 2, order: 1, pinned: false }]);
+    expect(tabsMap.get(pinned)).toEqual([{ id: server, ptyId: 'server', name: 'Dev server', number: 1, order: 2, pinned: true }]);
+    expect(tabsMap.get(getSessionKey(projectDir, 'task-2'))).toMatchObject([{ ptyId: 'other', number: 3, order: 3 }]);
+    expect(activeTabMap.get(task)).toBe(shell);
+    expect(visibleMap.get(task)).toBe(false);
+    expect(mockApi.createTerminal).not.toHaveBeenCalled();
+    expect(mockApi.closeTerminal).not.toHaveBeenCalled();
+  });
+
+  it('discards exited terminals and uses the current backend owner when a pinned shell was unpinned elsewhere', async () => {
+    const task = getSessionKey(projectDir, 'task-1');
+    mockApi.getTerminalsForProject.mockResolvedValueOnce([
+      { id: 'exited', taskId: 'task-1', pinned: false },
+      { id: 'live', taskId: 'task-1', pinned: true },
+    ]);
+    const view = render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().tabsMap.has(task)).toBe(true));
+    view.unmount();
+
+    const otherTask = getSessionKey(projectDir, 'task-2');
+    mockApi.getTerminalsForProject.mockResolvedValueOnce([{ id: 'live', taskId: 'task-2', pinned: false }]);
+    render(<ProjectView projectDir={projectDir} />);
+    await waitFor(() => expect(useTerminalStore.getState().tabsMap.has(otherTask)).toBe(true));
+    const { tabsMap, visibleMap } = useTerminalStore.getState();
+    expect(tabsMap.has(task)).toBe(false);
+    expect(visibleMap.has(task)).toBe(false);
+    expect(tabsMap.has(getPinnedSessionKey(projectDir))).toBe(false);
+    expect(tabsMap.get(otherTask)).toMatchObject([{ ptyId: 'live', pinned: false }]);
   });
 
   it('keeps the submitted task in progress until a backend event reconciles its state', async () => {
@@ -695,6 +757,31 @@ describe('ProjectView', () => {
 
     await waitFor(() => expect(screen.getByTestId('task-view')).toHaveTextContent(activeTaskName));
   };
+
+  it.each([false, true])('expands the selected group and only reuses a draft from that group (matching draft: %s)', async (matchingDraft) => {
+    const saveProjectSettings = vi.fn();
+    const group = { id: 'work', name: 'Work', color: '#ff4455', collapsed: true, taskIds: matchingDraft ? ['draft'] : [] };
+    vi.mocked(useProjectSettings).mockReturnValue({
+      projectSettings: ProjectSettingsSchema.parse({
+        mainModel: '',
+        agentProfileId: '',
+        modelEditFormats: {},
+        currentMode: 'agent',
+        taskGroups: { groups: [group], pinnedCollapsed: false },
+      }),
+      saveProjectSettings,
+    });
+    mockApi.getTasks.mockResolvedValue([{ id: 'draft', name: 'Draft', parentId: null }] as TaskData[]);
+    render(<ProjectView projectDir={projectDir} isProjectActive />);
+    await waitFor(() => expect(screen.getByTestId('task-view')).toHaveTextContent('Draft'));
+    fireEvent.click(screen.getByText('Create in Work'));
+    await waitFor(() =>
+      expect(saveProjectSettings).toHaveBeenCalledWith({
+        taskGroups: { groups: [{ ...group, collapsed: false, taskIds: [matchingDraft ? 'draft' : 'task-2'] }], pinnedCollapsed: false },
+      }),
+    );
+    expect(mockApi.createNewTask).toHaveBeenCalledTimes(matchingDraft ? 0 : 1);
+  });
 
   it('creates a subtask of the active task from the palette action', async () => {
     await setupSubtaskProject('Child Task');

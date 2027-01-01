@@ -498,7 +498,11 @@
     "useWebSearch": "웹 검색 사용",
     "useWebSearchTooltip": "활성화하면 모델이 OpenAI의 웹 검색 도구를 사용하여 인터넷에서 최신 정보를 가져옵니다.",
     "storeResponses": "응답 저장",
-    "storeResponsesTooltip": "활성화하면 OpenAI가 서버 측에 응답을 저장하고, 작업을 재개할 때 대화가 ID로 이를 참조합니다. OpenAI 조직이 제로 데이터 보존(ZDR)을 사용하는 경우 이 옵션을 비활성화하세요. ZDR 조직에서는 저장된 항목이 유지되지 않아 작업 재개 시 \"해당 id의 항목을 찾을 수 없음\" 오류가 발생합니다. 비활성화하면 요청이 상태 비저장 모드로 실행되며 추론은 암호화된 콘텐츠를 통해 재생됩니다."
+    "storeResponsesTooltip": "활성화하면 OpenAI가 서버 측에 응답을 저장하고, 작업을 재개할 때 대화가 ID로 이를 참조합니다. OpenAI 조직이 제로 데이터 보존(ZDR)을 사용하는 경우 이 옵션을 비활성화하세요. ZDR 조직에서는 저장된 항목이 유지되지 않아 작업 재개 시 \"해당 id의 항목을 찾을 수 없음\" 오류가 발생합니다. 비활성화하면 요청이 상태 비저장 모드로 실행되며 추론은 암호화된 콘텐츠를 통해 재생됩니다.",
+    "apiType": "API 유형",
+    "apiTypeTooltip": "요청에 사용할 API 엔드포인트를 선택합니다: Chat Completions 또는 Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "기본 URL",
@@ -518,6 +522,8 @@
     "apiKey": "API 키",
     "customBaseUrl": "사용자 지정 기본 URL",
     "thinkingBudget": "사고 예산 (토큰)",
+    "thinkingBudgetDefault": "모델 기본값",
+    "thinkingBudgetTooltip": "사고에 사용할 최대 토큰 수입니다. 0으로 설정하면 모델의 기본 동작을 사용합니다.",
     "includeThoughts": "사고 과정 포함",
     "includeThoughtsTooltip": "활성화하면 모델의 내부 사고 과정이 대화에 포함됩니다.",
     "useSearchGrounding": "검색 그라운딩 사용",
@@ -730,16 +736,40 @@
         "emptyHint": "'사용 가능' 탭을 살펴보고 확장을 찾아 설치해 보세요"
       },
       "available": {
-        "empty": "사용 가능한 확장이 모두 설치되어 있습니다",
+        "empty": "확장 카탈로그가 비어 있습니다.",
         "extensionsCount": "개 확장",
         "installedCount": "설치됨",
-        "installedExtensions": "설치된 확장"
+        "installedExtensions": "설치된 확장",
+        "allInstalled": "사용 가능한 확장이 모두 설치되어 있습니다"
       },
       "search": {
-        "placeholder": "확장 검색..."
+        "placeholder": "확장 검색...",
+        "noMatches": "검색어나 필터와 일치하는 확장이 없습니다.",
+        "clear": "필터 지우기"
+      },
+      "create": {
+        "action": "AI로 만들기",
+        "invitation": "원하는 확장을 찾지 못하셨나요?",
+        "request": "확장이 어떤 기능을 수행해야 하나요?",
+        "scope": "확장 적용 범위",
+        "project": "프로젝트 — 선택한 프로젝트에만 적용",
+        "global": "전역 — 모든 프로젝트에 적용",
+        "host": "작업을 실행할 프로젝트",
+        "hint": "이 프로젝트에서 새 AI 작업을 시작합니다. 생성된 확장은 자동으로 로드되며, 마켓플레이스에서는 아무것도 설치하지 않습니다.",
+        "start": "작업 시작",
+        "noProject": "먼저 프로젝트를 연 다음 설정 → 확장으로 돌아오세요. 전역 확장에도 작업을 실행할 프로젝트가 필요합니다.",
+        "taskName": "확장 만들기",
+        "projectPrompt": "이 프로젝트({{host}})에서만 사용할 AiderDesk 확장을 만들어 주세요.",
+        "globalPrompt": "모든 프로젝트에서 사용할 전역 AiderDesk 확장을 만들어 주세요. {{host}}은(는) 작업을 실행할 프로젝트일 뿐입니다.",
+        "requestPrefix": "확장 요청:",
+        "skillError": "내장 create-extension 스킬을 활성화하지 못했습니다. 비활성화되어 있거나 이름이 같은 다른 스킬이 있는지 확인하세요.",
+        "startError": "작업을 시작하지 못했습니다. 프로젝트를 계속 사용할 수 있는지 확인하고 다시 시도하세요.",
+        "pendingSettings": "작업을 시작했습니다. 설정 변경 사항을 저장하거나 취소하면 작업을 볼 수 있습니다."
       },
       "filters": "필터",
       "noReadme": "이 확장에 사용할 수 있는 README가 없습니다.",
+      "loadingReadme": "README 불러오는 중...",
+      "readmeLoadError": "README를 불러올 수 없습니다.",
       "source": {
         "allSources": "모든 소스",
         "official": "공식",
@@ -1274,8 +1304,6 @@
       "style": "메시지 스타일",
       "styleFull": "전체",
       "styleClean": "깔끔하게",
-      "fullMessageRendering": "전체 메시지 렌더링 사용 (레거시)",
-      "fullMessageRenderingTooltip": "가상화 없이 모든 메시지를 DOM에 렌더링합니다. 대화 기록이 많으면 성능에 영향을 줄 수 있습니다.",
       "messageMap": "메시지 맵 표시"
     },
     "memory": {
@@ -2269,6 +2297,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "고정됨",
+      "create": "새 작업 그룹",
+      "edit": "작업 그룹 편집",
+      "createNew": "새 그룹 만들기",
+      "createTask": "{{name}}에 작업 만들기",
+      "move": "그룹으로 이동",
+      "up": "위로 이동",
+      "down": "아래로 이동",
+      "delete": "그룹 삭제",
+      "actions": "{{name}} 그룹 작업"
+    },
     "title": "작업",
     "noTasks": "사용 가능한 작업 없음",
     "deleteTask": "작업 삭제",
@@ -2481,6 +2521,8 @@
     "mergeIntoBranch": "브랜치로 병합...",
     "squashIntoBranch": "브랜치로 스쿼시 후 병합...",
     "applyUncommittedChanges": "커밋되지 않은 변경 사항 적용",
+    "mergeAndSwitchToLocal": "병합 후 로컬로 전환",
+    "revertLastMerge": "마지막 병합 되돌리기",
     "mergeIntoBranchTooltip": "이 워크트리의 모든 커밋과 커밋되지 않은 변경 사항을 대상 브랜치로 병합합니다(병합 커밋 생성).",
     "squashIntoBranchTooltip": "모든 워크트리 커밋과 커밋되지 않은 변경 사항을 대상 브랜치의 단일 새 커밋으로 압축하여 결합합니다.",
     "applyUncommittedChangesTooltip": "커밋을 병합하지 않고 이 워크트리의 커밋되지 않은 변경 사항만 프로젝트 디렉토리에 현재 체크아웃된 브랜치에 적용합니다.",

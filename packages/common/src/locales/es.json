@@ -494,7 +494,11 @@
     "useWebSearch": "Usar búsqueda web",
     "useWebSearchTooltip": "Si está activado, el modelo usa la herramienta de búsqueda web de OpenAI para acceder a información actual de internet.",
     "storeResponses": "Guardar respuestas",
-    "storeResponsesTooltip": "Si está activado, OpenAI guarda las respuestas en su servidor y las conversaciones las referencian por ID al retomarse. Desactívalo si tu organización de OpenAI usa Zero Data Retention (ZDR): en esas organizaciones los elementos guardados no persisten y retomar tareas fallaría con 'Item with id not found'. Si está desactivado, las solicitudes se ejecutan sin estado y el razonamiento se reenvía como contenido cifrado."
+    "storeResponsesTooltip": "Si está activado, OpenAI guarda las respuestas en su servidor y las conversaciones las referencian por ID al retomarse. Desactívalo si tu organización de OpenAI usa Zero Data Retention (ZDR): en esas organizaciones los elementos guardados no persisten y retomar tareas fallaría con 'Item with id not found'. Si está desactivado, las solicitudes se ejecutan sin estado y el razonamiento se reenvía como contenido cifrado.",
+    "apiType": "Tipo de API",
+    "apiTypeTooltip": "Selecciona qué endpoint de API se usa para las solicitudes: Chat Completions o la Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "URL base",
@@ -514,6 +518,8 @@
     "apiKey": "Clave de API",
     "customBaseUrl": "URL base personalizada",
     "thinkingBudget": "Presupuesto de razonamiento (tokens)",
+    "thinkingBudgetDefault": "Predeterminado del modelo",
+    "thinkingBudgetTooltip": "Máximo de tokens para razonar. Establece 0 para usar el comportamiento predeterminado del modelo.",
     "includeThoughts": "Incluir razonamiento",
     "includeThoughtsTooltip": "Si está activado, el proceso de razonamiento interno del modelo se incluye en la conversación.",
     "useSearchGrounding": "Usar búsqueda como respaldo",
@@ -731,16 +737,40 @@
         "emptyHint": "Explora la pestaña Disponibles para descubrir e instalar extensiones"
       },
       "available": {
-        "empty": "Todas las extensiones disponibles ya están instaladas",
+        "empty": "El catálogo de extensiones está vacío.",
         "extensionsCount": "extensiones",
         "installedCount": "instaladas",
-        "installedExtensions": "extensiones instaladas"
+        "installedExtensions": "extensiones instaladas",
+        "allInstalled": "Todas las extensiones disponibles ya están instaladas"
       },
       "search": {
-        "placeholder": "Buscar extensiones..."
+        "placeholder": "Buscar extensiones...",
+        "noMatches": "Ninguna extensión coincide con tu búsqueda o tus filtros.",
+        "clear": "Borrar filtros"
+      },
+      "create": {
+        "action": "Crear con IA",
+        "invitation": "¿No encuentras lo que buscas?",
+        "request": "¿Qué debe hacer la extensión?",
+        "scope": "Ámbito de la extensión",
+        "project": "Proyecto — solo en el proyecto seleccionado",
+        "global": "Global — en todos los proyectos",
+        "host": "Proyecto donde ejecutar la tarea",
+        "hint": "Inicia una nueva tarea de IA en este proyecto. La extensión creada se carga automáticamente; no se instala nada del marketplace.",
+        "start": "Iniciar tarea",
+        "noProject": "Abre un proyecto y vuelve a Configuración → Extensiones. Incluso las extensiones globales necesitan un proyecto donde ejecutar la tarea.",
+        "taskName": "Crear una extensión",
+        "projectPrompt": "Crea una extensión de AiderDesk solo para este proyecto ({{host}}).",
+        "globalPrompt": "Crea una extensión global de AiderDesk para todos los proyectos. {{host}} solo aloja la tarea.",
+        "requestPrefix": "Solicitud de extensión:",
+        "skillError": "No se pudo activar la habilidad integrada create-extension. Comprueba si está desactivada o si otra habilidad tiene el mismo nombre.",
+        "startError": "No se pudo iniciar la tarea. Comprueba si el proyecto sigue disponible y vuelve a intentarlo.",
+        "pendingSettings": "Tarea iniciada. Guarda o cancela los cambios de configuración para verla."
       },
       "filters": "Filtros",
       "noReadme": "Esta extensión no tiene README.",
+      "loadingReadme": "Cargando README...",
+      "readmeLoadError": "No se pudo cargar el README.",
       "source": {
         "allSources": "Todos los orígenes",
         "official": "Oficial",
@@ -1275,8 +1305,6 @@
       "style": "Estilo de mensajes",
       "styleFull": "Completo",
       "styleClean": "Limpio",
-      "fullMessageRendering": "Dibujar todos los mensajes (heredado)",
-      "fullMessageRenderingTooltip": "Dibuja todos los mensajes en el DOM sin virtualización. Puede afectar el rendimiento con historiales de conversación largos.",
       "messageMap": "Mostrar mapa de mensajes"
     },
     "memory": {
@@ -2271,6 +2299,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Fijadas",
+      "create": "Nuevo grupo de tareas",
+      "edit": "Editar grupo de tareas",
+      "createNew": "Crear nuevo grupo",
+      "createTask": "Crear tarea en {{name}}",
+      "move": "Mover a un grupo",
+      "up": "Subir",
+      "down": "Bajar",
+      "delete": "Eliminar grupo",
+      "actions": "Acciones de {{name}}"
+    },
     "title": "Tareas",
     "noTasks": "No hay tareas",
     "deleteTask": "Eliminar tarea",
@@ -2398,6 +2438,8 @@
     "mergeIntoBranch": "Merge en la rama...",
     "squashIntoBranch": "Squash y merge en la rama...",
     "applyUncommittedChanges": "Aplicar cambios sin commit",
+    "mergeAndSwitchToLocal": "Fusionar y cambiar a local",
+    "revertLastMerge": "Deshacer el último merge",
     "mergeIntoBranchTooltip": "Fusiona todos los commits y cambios sin commit de este worktree en una rama destino (crea un commit de merge).",
     "squashIntoBranchTooltip": "Combina todos los commits y cambios sin commit del worktree en un único commit nuevo en la rama destino.",
     "applyUncommittedChangesTooltip": "Aplica solo los cambios sin commit de este worktree en la rama activa de la carpeta del proyecto, sin fusionar commits.",

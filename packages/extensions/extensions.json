@@ -1,25 +1,32 @@
 {
+  "schemaVersion": 2,
   "extensions": [
     {
       "id": "a2ui",
       "name": "A2UI",
       "description": "Generative UI cards in task chat via the A2UI protocol — the agent composes interactive interfaces from a locked component catalog",
-      "folder": "a2ui",
+      "version": "0.1.0",
+      "author": "wladimiiir",
       "type": "folder",
+      "folder": "a2ui",
       "hasDependencies": true,
       "capabilities": [
         "tools",
         "ui",
         "commands"
       ],
-      "installCount": 14
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/a2ui/icon.png",
+      "readme": "a2ui/README.md",
+      "installCount": 17
     },
     {
       "id": "agent-browser",
       "name": "Agent Browser",
       "description": "Browser automation for agents via the agent-browser CLI: navigate, snapshot pages as accessibility trees with element refs, click, fill, screenshot, and run any CLI command. Uses a globally installed agent-browser when available, otherwise the CLI bundled with this extension, and ships version-fresh agent-browser skills.",
-      "folder": "agent-browser",
+      "version": "1.2.0",
+      "author": "wladimiiir",
       "type": "folder",
+      "folder": "agent-browser",
       "hasDependencies": true,
       "capabilities": [
         "tools",
@@ -28,758 +35,977 @@
         "ui"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/agent-browser/icon.png",
-      "installCount": 40
+      "readme": "agent-browser/README.md",
+      "installCount": 48
+    },
+    {
+      "id": "antigravity-acp",
+      "name": "Antigravity ACP",
+      "description": "Use your signed-in Antigravity CLI as an ACP agent provider",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "antigravity-acp",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/antigravity-acp/icon.png",
+      "readme": "antigravity-acp/README.md",
+      "installCount": 1
+    },
+    {
+      "id": "auggie-sdk",
+      "name": "Auggie SDK",
+      "description": "Integrates the Auggie SDK as an LLM provider using the Augment platform",
+      "version": "2.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "auggie-sdk",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/auggie-sdk/icon.png",
+      "readme": "auggie-sdk/README.md",
+      "installCount": 10
+    },
+    {
+      "id": "binary-files",
+      "name": "Binary Files",
+      "description": "Adds a tool that attaches local binary files to multimodal model requests",
+      "version": "1.3.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "binary-files",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "multimodal",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/binary-files/icon.png",
+      "readme": "binary-files/README.md",
+      "installCount": 86
+    },
+    {
+      "id": "bmad",
+      "name": "BMAD Method",
+      "description": "Lean backend for a standard bmad-method installation: discovers its menu, starts original workflows, tracks progress",
+      "version": "2.1.1",
+      "author": "777marvin",
+      "type": "folder",
+      "folder": "bmad",
+      "hasDependencies": true,
+      "capabilities": [
+        "modes",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/bmad/icon.png",
+      "readme": "bmad/README.md",
+      "installCount": 25
+    },
+    {
+      "id": "checkpoints",
+      "name": "Checkpoints",
+      "description": "Git-based checkpoints for file edits — revert to the state before any edit",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "checkpoints",
+      "hasDependencies": true,
+      "capabilities": [
+        "events",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/checkpoints/icon.png",
+      "readme": "checkpoints/README.md",
+      "installCount": 95
+    },
+    {
+      "id": "chunkhound-search",
+      "name": "ChunkHound Search",
+      "description": "Replaces power semantic_search tool with ChunkHound for semantic code search",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "chunkhound-search",
+      "hasDependencies": false,
+      "capabilities": [
+        "search"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/chunkhound-search/icon.png",
+      "readme": "chunkhound-search/README.md",
+      "installCount": 31
+    },
+    {
+      "id": "claude-agent-sdk",
+      "name": "Claude Agent SDK",
+      "description": "Integrates the Claude Agent SDK as a provider using Claude Code CLI",
+      "version": "2.0.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "claude-agent-sdk",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/claude-agent-sdk/icon.png",
+      "readme": "claude-agent-sdk/README.md",
+      "installCount": 55
+    },
+    {
+      "id": "codegraph",
+      "name": "CodeGraph",
+      "description": "Code intelligence using CodeGraph — symbol search, call graph tracing, impact analysis, and context building",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "codegraph",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "search"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/codegraph/icon.png",
+      "readme": "codegraph/README.md",
+      "installCount": 196
+    },
+    {
+      "id": "compaction-studio",
+      "name": "Compaction Studio",
+      "description": "Manually compact the current context with full control over what gets compacted, the safe window and the compaction level",
+      "version": "1.0.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "compaction-studio",
+      "hasDependencies": false,
+      "capabilities": [
+        "ui",
+        "commands"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/compaction-studio/icon.png",
+      "readme": "compaction-studio/README.md",
+      "installCount": 60
+    },
+    {
+      "id": "context-autocompletion-words",
+      "name": "Context Autocompletion Words",
+      "description": "Automatically extracts symbols from context files and adds them to autocompletion",
+      "version": "1.2.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "context-autocompletion-words",
+      "hasDependencies": true,
+      "capabilities": [
+        "context"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/context-autocompletion-words/icon.png",
+      "readme": "context-autocompletion-words/README.md",
+      "installCount": 57
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "description": "Integrates Cursor as a provider via a local OpenAI-compatible proxy with full tool approval control",
+      "version": "2.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "cursor",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/cursor/icon.png",
+      "readme": "cursor/README.md",
+      "installCount": 30
+    },
+    {
+      "id": "cursor-sdk",
+      "name": "Cursor SDK",
+      "description": "Runs Cursor SDK agents through the cursor-sdk/ provider and execution engine",
+      "version": "4.9.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "cursor-sdk",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers",
+        "execution-engines"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/cursor-sdk/icon.png",
+      "readme": "cursor-sdk/README.md",
+      "installCount": 27
     },
     {
       "id": "custom-task-statuses",
       "name": "Custom Task Statuses",
-      "description": "Manage custom task states, colors, and ordering alongside read-only built-in states",
-      "folder": "custom-task-statuses",
+      "description": "Configure custom task states, colors, and their order alongside read-only built-in states",
+      "version": "1.0.0",
+      "author": "AiderDesk",
       "type": "folder",
+      "folder": "custom-task-statuses",
       "hasDependencies": true,
       "capabilities": [
         "task-states",
         "commands",
         "ui"
       ],
-      "installCount": 9
-    },
-    {
-      "id": "sudo",
-      "name": "Sudo",
-      "description": "Linux sudo password dialog with optional in-memory session remembering for Power bash",
-      "folder": "sudo",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "commands",
-        "security"
-      ],
-      "installCount": 10
-    },
-    {
-      "id": "opencode-free",
-      "name": "OpenCode Free",
-      "description": "Free OpenCode models with native shell/read and AiderDesk tools over MCP",
-      "folder": "opencode-free",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "providers"
-      ],
-      "installCount": 54
-    },
-    {
-      "id": "jev",
-      "name": "Jev",
-      "description": "Jev decision-model tools: typed yes/no, choice, and score questions about files, command output, or state",
-      "folder": "jev",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "tools"
-      ],
-      "installCount": 35
-    },
-    {
-      "id": "binary-files",
-      "name": "Binary Files",
-      "description": "Attaches local binary files to multimodal model requests",
-      "folder": "binary-files",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools",
-        "ui"
-      ],
-      "installCount": 78
-    },
-    {
-      "id": "wakatime",
-      "name": "WakaTime",
-      "description": "Tracks coding activity by sending heartbeats to WakaTime via wakatime-cli",
-      "file": "wakatime.ts",
-      "type": "single",
-      "capabilities": [
-        "tracking"
-      ],
-      "installCount": 23
-    },
-    {
-      "id": "pirate",
-      "name": "Pirate Agent",
-      "description": "Adds a Pirate agent that speaks like a swashbuckling sea dog",
-      "file": "pirate.ts",
-      "type": "single",
-      "capabilities": [
-        "agents",
-        "example"
-      ],
-      "installCount": 0
-    },
-    {
-      "id": "generate-tests",
-      "name": "Generate Tests",
-      "description": "Adds /generate-tests command to generate unit tests for files",
-      "file": "generate-tests.ts",
-      "type": "single",
-      "capabilities": [
-        "commands",
-        "example"
-      ],
-      "installCount": 42
-    },
-    {
-      "id": "questions",
-      "name": "Questions",
-      "description": "Ask multiple-choice questions and extract free-form questionnaires from messages",
-      "folder": "questions",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "commands",
-        "tools",
-        "ui"
-      ],
-      "installCount": 93
-    },
-    {
-      "id": "theme",
-      "name": "Theme Switcher",
-      "description": "Adds /theme command to switch AiderDesk themes",
-      "file": "theme.ts",
-      "type": "single",
-      "capabilities": [
-        "commands"
-      ],
-      "installCount": 0
-    },
-    {
-      "id": "plan-mode",
-      "name": "Plan Mode",
-      "description": "Adds a Plan mode that enforces planning before coding",
-      "file": "plan-mode.ts",
-      "type": "single",
-      "capabilities": [
-        "modes"
-      ],
-      "installCount": 268
-    },
-    {
-      "id": "protected-paths",
-      "name": "Protected Paths",
-      "description": "Blocks file operations on sensitive files and protected directories (.env*, *.pem, .ssh/, .aws/, .git/, system dirs, etc.)",
-      "folder": "protected-paths",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "security"
-      ],
-      "installCount": 101
-    },
-    {
-      "id": "permission-gate",
-      "name": "Permission Gate",
-      "description": "Prompts for confirmation before running dangerous bash commands",
-      "file": "permission-gate.ts",
-      "type": "single",
-      "capabilities": [
-        "security"
-      ],
-      "installCount": 64
-    },
-    {
-      "id": "ultrathink",
-      "name": "Ultrathink",
-      "description": "Detects 'ultrathink' / 'think hard' and increases reasoning effort",
-      "file": "ultrathink.ts",
-      "type": "single",
-      "capabilities": [
-        "optimization"
-      ],
-      "installCount": 88
-    },
-    {
-      "id": "external-rules",
-      "name": "External Rules",
-      "description": "Includes rule files from Cursor, Claude Code, and Roo Code",
-      "folder": "external-rules",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "context"
-      ],
-      "installCount": 42
-    },
-    {
-      "id": "external-skills",
-      "name": "External Skills",
-      "description": "Includes skill files from Cursor, Claude Code, and other external AI coding assistants",
-      "folder": "external-skills",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "context"
-      ],
-      "installCount": 134
-    },
-    {
-      "id": "learn",
-      "name": "Learn",
-      "description": "Adds /learn command that creates reusable skills from any source — directories, URLs, conversation history, or pasted notes",
-      "folder": "learn",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "commands",
-        "tools"
-      ],
-      "installCount": 182
-    },
-    {
-      "id": "legacy-system-prompt",
-      "name": "Legacy System Prompt",
-      "description": "Restores the verbose pre-optimization system prompt and workflow — ideal for less capable models",
-      "folder": "legacy-system-prompt",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "context"
-      ],
-      "installCount": 38
-    },
-    {
-      "id": "sound-notification",
-      "name": "Sound Notification",
-      "description": "Plays sound notifications using og-packs or custom audio files",
-      "folder": "sound-notification",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "notifications"
-      ],
-      "installCount": 61
-    },
-    {
-      "id": "sandbox",
-      "name": "Sandbox",
-      "description": "OS-level sandboxing for bash commands using @anthropic-ai/sandbox-runtime",
-      "folder": "sandbox",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "security"
-      ],
-      "supportedOS": [
-        "linux",
-        "macos"
-      ],
-      "installCount": 29
-    },
-    {
-      "id": "rtk",
-      "name": "RTK Auto-Rewrite",
-      "description": "Rewrites shell commands to RTK equivalents, reducing token usage by 60-90%",
-      "folder": "rtk",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "optimization",
-        "commands"
-      ],
-      "supportedOS": [
-        "linux",
-        "macos"
-      ],
-      "installCount": 64
-    },
-    {
-      "id": "redact-secrets",
-      "name": "Redact Secrets",
-      "description": "Redacts secrets from file read results using regex patterns and .env* file values",
-      "folder": "redact-secrets",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "security"
-      ],
-      "installCount": 48
-    },
-    {
-      "id": "chunkhound-search",
-      "name": "ChunkHound Search",
-      "description": "Provides chunkhound-search tool for semantic code search",
-      "folder": "chunkhound-search",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "search"
-      ],
-      "installCount": 26
-    },
-    {
-      "id": "chunkhound-on-semantic-search-tool",
-      "name": "ChunkHound Semantic Search Override",
-      "description": "Overrides power---semantic_search to use ChunkHound for better semantic understanding",
-      "folder": "chunkhound-on-semantic-search-tool",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "search"
-      ],
-      "installCount": 22
-    },
-    {
-      "id": "tree-sitter-repo-map",
-      "name": "Tree-Sitter Repo Map",
-      "description": "Enhanced repository map using tree-sitter parsing with PageRank-based symbol ranking",
-      "folder": "tree-sitter-repo-map",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "context",
-        "commands"
-      ],
-      "installCount": 141
-    },
-    {
-      "id": "context-autocompletion-words",
-      "name": "Context Autocompletion Words",
-      "description": "Automatically extracts symbols from context files and adds them to autocompletion",
-      "folder": "context-autocompletion-words",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "context"
-      ],
-      "installCount": 54
-    },
-    {
-      "id": "lsp",
-      "name": "LSP Integration",
-      "description": "Language Server Protocol integration for code intelligence and error detection",
-      "folder": "lsp",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools",
-        "code-intelligence"
-      ],
-      "installCount": 161
-    },
-    {
-      "id": "plannotator",
-      "name": "Plannotator",
-      "description": "Plan-based development workflow with visual review",
-      "folder": "plannotator",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "modes",
-        "tools",
-        "commands",
-        "workflows"
-      ],
-      "installCount": 53
-    },
-    {
-      "id": "programmatic-tool-calls",
-      "name": "Programmatic Tool Calls",
-      "description": "Execute JavaScript code in a sandbox with access to all tools as async functions",
-      "folder": "programmatic-tool-calls",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools"
-      ],
-      "installCount": 73
-    },
-    {
-      "id": "ui-placement-demo",
-      "name": "UI Placement Demo",
-      "description": "Demonstrates all available UI component placement locations in AiderDesk",
-      "file": "ui-placement-demo.ts",
-      "type": "single",
-      "capabilities": [
-        "ui",
-        "example"
-      ],
-      "installCount": 36
-    },
-    {
-      "id": "multi-model-run",
-      "name": "Multi-Model Run",
-      "description": "Run the same prompt across multiple models simultaneously",
-      "folder": "multi-model-run",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "ui",
-        "workflows"
-      ],
-      "installCount": 39
-    },
-    {
-      "id": "providers-quota-extension",
-      "name": "Providers Quota",
-      "description": "Displays API quota information for Synthetic and Z.AI providers in the task status bar",
-      "folder": "providers-quota-extension",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "ui"
-      ],
-      "installCount": 14
-    },
-    {
-      "id": "openai-codex",
-      "name": "OpenAI Codex Auth",
-      "description": "OpenAI Codex provider using ChatGPT Plus/Pro OAuth authentication",
-      "folder": "openai-codex",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "providers"
-      ],
-      "installCount": 88
-    },
-    {
-      "id": "fff",
-      "name": "FFF",
-      "description": "Fast file content search using FFF (Freakin Fast File Finder) — replaces the internal grep tool",
-      "folder": "fff",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools",
-        "search"
-      ],
-      "supportedOS": [
-        "linux",
-        "macos"
-      ],
-      "installCount": 84
-    },
-    {
-      "id": "searxng-search",
-      "name": "SearXNG Search",
-      "description": "Web search tool using SearXNG with auto-starting Docker container support",
-      "folder": "searxng-search",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools",
-        "search"
-      ],
-      "installCount": 69
-    },
-    {
-      "id": "seek",
-      "name": "Seek",
-      "description": "Fast ranked code search using seek (zoekt) — replaces the internal grep tool",
-      "folder": "seek",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools",
-        "search"
-      ],
-      "supportedOS": [
-        "linux",
-        "macos"
-      ],
-      "installCount": 33
-    },
-    {
-      "id": "tps-counter",
-      "name": "TPS Counter",
-      "description": "Displays tokens per second for agent responses with UI components in usage info and message bar",
-      "folder": "tps-counter",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "metrics"
-      ],
-      "installCount": 231
-    },
-    {
-      "id": "verifier",
-      "name": "Verifier",
-      "description": "Adds a 'Proceed & Verify' button that starts implementation with automatic review against the plan, with configurable max retries",
-      "folder": "verifier",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "workflows",
-        "ui"
-      ],
-      "installCount": 111
-    },
-    {
-      "id": "bmad",
-      "name": "BMAD Method",
-      "description": "Integrates a standard bmad-method installation into BMAD mode: discovers the method's own menu, starts original skills, tracks progress",
-      "folder": "bmad",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "modes",
-        "ui"
-      ],
-      "installCount": 24
-    },
-    {
-      "id": "claude-agent-sdk",
-      "name": "Claude Agent SDK",
-      "description": "Integrates the Claude Agent SDK as a provider, using Claude Code CLI for agent mode",
-      "folder": "claude-agent-sdk",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "providers",
-        "agent-loop"
-      ],
-      "installCount": 50
-    },
-    {
-      "id": "auggie-sdk",
-      "name": "Auggie SDK",
-      "description": "Integrates the Auggie SDK as a provider using the Augment platform",
-      "folder": "auggie-sdk",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "providers"
-      ],
-      "installCount": 9
-    },
-    {
-      "id": "cursor",
-      "name": "Cursor",
-      "description": "Integrates Cursor as a provider via a local OpenAI-compatible proxy with full tool approval control",
-      "folder": "cursor",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "providers"
-      ],
-      "installCount": 27
-    },
-    {
-      "id": "cursor-sdk",
-      "name": "Cursor SDK",
-      "description": "Integrates the Cursor SDK as a provider with cursor-sdk/ prefix, overriding the agent loop to run Cursor agents",
-      "folder": "cursor-sdk",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "providers",
-        "agent-loop"
-      ],
-      "installCount": 22
-    },
-    {
-      "id": "github-copilot",
-      "name": "GitHub Copilot",
-      "description": "Integrates GitHub Copilot as an LLM provider using the official Copilot SDK (Copilot CLI). Agent mode only",
-      "folder": "github-copilot",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "providers",
-        "agent-loop"
-      ],
-      "installCount": 27
-    },
-    {
-      "id": "checkpoints",
-      "name": "Checkpoints",
-      "description": "Git-based checkpoints for file edits — revert to the state before any edit",
-      "folder": "checkpoints",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "events",
-        "ui"
-      ],
-      "installCount": 83
-    },
-    {
-      "id": "codegraph",
-      "name": "CodeGraph",
-      "description": "Code intelligence using CodeGraph — symbol search, call graph tracing, impact analysis, and context building",
-      "folder": "codegraph",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools",
-        "search"
-      ],
-      "installCount": 182
-    },
-    {
-      "id": "kanban",
-      "name": "Kanban Board",
-      "description": "Kanban board for project tasks, grouped by state with auto-updating columns",
-      "folder": "kanban",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "ui"
-      ],
-      "installCount": 93
-    },
-    {
-      "id": "doom",
-      "name": "Doom",
-      "description": "Play DOOM in a floating panel",
-      "folder": "doom",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "ui"
-      ],
-      "installCount": 16
-    },
-    {
-      "id": "my-minions",
-      "name": "My Minions",
-      "description": "Adds Orchestrator and Minion agent profiles — a coordinator that delegates all work to a focused execution subagent",
-      "folder": "my-minions",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "agents",
-        "example"
-      ],
-      "installCount": 114
-    },
-    {
-      "id": "wigolo",
-      "name": "wigolo",
-      "description": "Local-first web search, fetch, crawl & research tools powered by wigolo — no API keys required",
-      "folder": "wigolo",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "tools",
-        "search"
-      ],
-      "installCount": 113
-    },
-    {
-      "id": "destructive-command-guard",
-      "name": "Destructive Command Guard",
-      "description": "Blocks dangerous git and shell commands from being executed by agents using dcg",
-      "folder": "destructive-command-guard",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "security",
-        "commands"
-      ],
-      "installCount": 92
-    },
-    {
-      "id": "git-log",
-      "name": "Git Log",
-      "description": "Browse the git history of open projects with an IntelliJ IDEA-style log viewer",
-      "folder": "git-log",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "ui"
-      ],
-      "installCount": 106
-    },
-    {
-      "id": "skill-gallery",
-      "name": "Skill Gallery",
-      "description": "Browse and install Claude Skills from popular skill repositories (Anthropic Official, Awesome Claude Skills)",
-      "folder": "skill-gallery",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "ui"
-      ],
-      "installCount": 292
-    },
-    {
-      "id": "task-scheduler",
-      "name": "Task Scheduler",
-      "description": "Schedule tasks to run automatically on a cron or periodic basis",
-      "folder": "task-scheduler",
-      "type": "folder",
-      "hasDependencies": true,
-      "capabilities": [
-        "ui",
-        "commands",
-        "events"
-      ],
-      "installCount": 66
-    },
-    {
-      "id": "reasoning-selector",
-      "name": "Reasoning Selector",
-      "description": "Adds a reasoning effort selector dropdown next to the model selector in agent mode",
-      "folder": "reasoning-selector",
-      "type": "folder",
-      "hasDependencies": false,
-      "capabilities": [
-        "ui"
-      ],
-      "installCount": 284
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/custom-task-statuses/icon.png",
+      "readme": "custom-task-statuses/README.md",
+      "installCount": 13
     },
     {
       "id": "dbx",
       "name": "DBX",
       "description": "DBX database client UI running in a local testcontainers-backed container, embedded in a modal",
-      "folder": "dbx",
+      "version": "1.0.2",
+      "author": "wladimiiir",
       "type": "folder",
+      "folder": "dbx",
       "hasDependencies": true,
       "capabilities": [
         "ui"
       ],
-      "installCount": 10
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/dbx/icon.png",
+      "readme": "dbx/README.md",
+      "installCount": 14
     },
     {
-      "id": "compaction-studio",
-      "name": "Compaction Studio",
-      "description": "Manually compact the current context with full control over what gets compacted, the safe window and the compaction level",
-      "folder": "compaction-studio",
+      "id": "destructive-command-guard",
+      "name": "Destructive Command Guard",
+      "description": "Blocks dangerous git and shell commands from being executed by agents using dcg",
+      "version": "1.0.0",
+      "author": "wladimiiir",
       "type": "folder",
-      "hasDependencies": false,
+      "folder": "destructive-command-guard",
+      "hasDependencies": true,
       "capabilities": [
-        "ui",
+        "security",
         "commands"
       ],
-      "installCount": 53
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/destructive-command-guard/icon.png",
+      "readme": "destructive-command-guard/README.md",
+      "installCount": 104
     },
     {
-      "id": "scratches",
-      "name": "Scratches",
-      "description": "JetBrains-style scratch files: create with Ctrl+Shift+Alt+Insert via a searchable language selector, open and delete from the workspace sidebar; stored per project in .aider-desk/scratches/",
-      "folder": "scratches",
+      "id": "doom",
+      "name": "Doom",
+      "description": "Play DOOM while waiting for your agent to finish",
+      "version": "1.0.0",
+      "author": "wladimiiir",
       "type": "folder",
-      "hasDependencies": false,
+      "folder": "doom",
+      "hasDependencies": true,
       "capabilities": [
         "ui"
       ],
-      "installCount": 3
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/doom/icon.png",
+      "readme": "doom/README.md",
+      "installCount": 16
+    },
+    {
+      "id": "external-rules",
+      "name": "External Rules",
+      "description": "Includes rule files from Cursor, Claude Code, and Roo Code configurations",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "external-rules",
+      "hasDependencies": false,
+      "capabilities": [
+        "context"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/external-rules/icon.png",
+      "readme": "external-rules/README.md",
+      "installCount": 44
+    },
+    {
+      "id": "external-skills",
+      "name": "External Skills",
+      "description": "Includes skill files from Cursor, Claude Code, and other external AI coding assistants",
+      "version": "1.0.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "external-skills",
+      "hasDependencies": true,
+      "capabilities": [
+        "context"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/external-skills/icon.png",
+      "readme": "external-skills/README.md",
+      "installCount": 144
+    },
+    {
+      "id": "fff",
+      "name": "fff",
+      "description": "Fast file content search using FFF (Freakin Fast File Finder) — replaces the internal grep tool",
+      "version": "1.4.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "fff",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "search"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/fff/icon.png",
+      "supportedOS": [
+        "linux",
+        "macos"
+      ],
+      "readme": "fff/README.md",
+      "installCount": 91
+    },
+    {
+      "id": "git-log",
+      "name": "Git Log",
+      "description": "Browse the git history of open projects with an IntelliJ IDEA-style log viewer",
+      "version": "1.2.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "git-log",
+      "hasDependencies": true,
+      "capabilities": [
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/git-log/icon.png",
+      "readme": "git-log/README.md",
+      "installCount": 113
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "description": "Integrates GitHub Copilot as an LLM provider using the official Copilot CLI via the Copilot SDK",
+      "version": "2.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "github-copilot",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/github-copilot/icon.png",
+      "readme": "github-copilot/README.md",
+      "installCount": 32
+    },
+    {
+      "id": "jev",
+      "name": "Jev",
+      "description": "Jev decision-model tools: typed yes/no, choice, and score questions about files, command output, or free-form state",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "jev",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "ui-elements"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/jev/icon.png",
+      "readme": "jev/README.md",
+      "installCount": 39
+    },
+    {
+      "id": "kanban",
+      "name": "Kanban Board",
+      "description": "Kanban board for project tasks, grouped by task state",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "kanban",
+      "hasDependencies": true,
+      "capabilities": [
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/kanban/icon.png",
+      "readme": "kanban/README.md",
+      "installCount": 99
+    },
+    {
+      "id": "learn",
+      "name": "Learn",
+      "description": "Adds a /learn command that creates reusable skills from any source — directories, URLs, conversation history, or pasted notes",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "learn",
+      "hasDependencies": true,
+      "capabilities": [
+        "commands",
+        "tools"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/learn/icon.png",
+      "supportedOS": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "readme": "learn/README.md",
+      "installCount": 193
+    },
+    {
+      "id": "legacy-system-prompt",
+      "name": "Legacy System Prompt",
+      "description": "Restores the verbose pre-optimization system prompt and workflow — ideal for less capable models",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "legacy-system-prompt",
+      "hasDependencies": true,
+      "capabilities": [
+        "context"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/legacy-system-prompt/icon.png",
+      "readme": "legacy-system-prompt/README.md",
+      "installCount": 42
+    },
+    {
+      "id": "lsp",
+      "name": "LSP Integration",
+      "description": "Language Server Protocol integration for code intelligence and error detection",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "lsp",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "code-intelligence"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/lsp/icon.png",
+      "readme": "lsp/README.md",
+      "installCount": 172
     },
     {
       "id": "model-fallback",
       "name": "Model Fallback",
-      "description": "Continue the current agent run with a secondary model after quota or rate-limit errors",
-      "folder": "model-fallback",
+      "description": "Continue the current agent run with a secondary model after quota, rate-limit, subscription, or other configured errors",
+      "version": "1.1.0",
+      "author": "wladimiiir",
       "type": "folder",
+      "folder": "model-fallback",
       "hasDependencies": false,
       "capabilities": [
         "models",
         "ui"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/model-fallback/icon.png",
-      "installCount": 14
+      "readme": "model-fallback/README.md",
+      "installCount": 17
+    },
+    {
+      "id": "multi-model-run",
+      "name": "Multi-Model Run",
+      "description": "Run the same prompt across multiple models simultaneously",
+      "version": "2.0.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "multi-model-run",
+      "hasDependencies": false,
+      "capabilities": [
+        "ui",
+        "workflows"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/multi-model-run/icon.png",
+      "readme": "multi-model-run/README.md",
+      "installCount": 43
+    },
+    {
+      "id": "my-minions",
+      "name": "My Minions",
+      "description": "Adds Orchestrator and Minion agent profiles — a coordinator that delegates all work to a focused execution subagent",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "my-minions",
+      "hasDependencies": true,
+      "capabilities": [
+        "agents"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/my-minions/icon.png",
+      "readme": "my-minions/README.md",
+      "installCount": 121
+    },
+    {
+      "id": "openai-codex",
+      "name": "OpenAI Codex Auth",
+      "description": "OpenAI Codex provider using ChatGPT Plus/Pro OAuth authentication with a dedicated sign-in UI (browser or device code)",
+      "version": "1.4.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "openai-codex",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/openai-codex/icon.png",
+      "readme": "openai-codex/README.md",
+      "installCount": 91
+    },
+    {
+      "id": "opencode-free",
+      "name": "OpenCode Free",
+      "description": "Free OpenCode models with native shell/read and AiderDesk MCP tools",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "opencode-free",
+      "hasDependencies": true,
+      "capabilities": [
+        "providers"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/opencode-free/icon.png",
+      "readme": "opencode-free/README.md",
+      "installCount": 64
+    },
+    {
+      "id": "permission-gate",
+      "name": "Permission Gate",
+      "description": "Prompts for confirmation before running potentially dangerous bash commands (rm -rf, sudo, chmod/chown 777)",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "permission-gate",
+      "hasDependencies": false,
+      "capabilities": [
+        "security"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/permission-gate/icon.png",
+      "readme": "permission-gate/README.md",
+      "installCount": 70
+    },
+    {
+      "id": "plan-mode",
+      "name": "Plan Mode",
+      "description": "Adds a Plan mode that enforces planning and analysis before making code changes",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "plan-mode",
+      "hasDependencies": false,
+      "capabilities": [
+        "modes"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plan-mode/icon.png",
+      "readme": "plan-mode/README.md",
+      "installCount": 296
+    },
+    {
+      "id": "plannotator",
+      "name": "Plannotator",
+      "description": "Plan-based development workflow with planning mode and plan review utilizing plannotator.ai",
+      "version": "1.2.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "plannotator",
+      "hasDependencies": true,
+      "capabilities": [
+        "modes",
+        "tools",
+        "commands",
+        "workflows"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/plannotator/icon.png",
+      "readme": "plannotator/README.md",
+      "installCount": 56
+    },
+    {
+      "id": "programmatic-tool-calls",
+      "name": "Programmatic Tool Calls",
+      "description": "Execute JavaScript code in a sandbox with access to all tools as async functions. Provides the PTC mode where tools are only accessible through code execution.",
+      "version": "1.5.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "programmatic-tool-calls",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/programmatic-tool-calls/icon.png",
+      "readme": "programmatic-tool-calls/README.md",
+      "installCount": 79
+    },
+    {
+      "id": "protected-paths",
+      "name": "Protected Paths",
+      "description": "Blocks file operations on sensitive files and protected directories (.env*, *.pem, .ssh/, .aws/, .git/, system dirs, etc.)",
+      "version": "2.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "protected-paths",
+      "hasDependencies": false,
+      "capabilities": [
+        "security"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/protected-paths/icon.png",
+      "readme": "protected-paths/README.md",
+      "installCount": 114
+    },
+    {
+      "id": "providers-quota-extension",
+      "name": "Providers Quota",
+      "description": "Displays API quota information for Synthetic, Z.AI, Neuralwatt, DeepSeek, OpenCode Go, and llmapi.ai providers in the task status bar",
+      "version": "1.8.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "providers-quota-extension",
+      "hasDependencies": true,
+      "capabilities": [
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/providers-quota-extension/icon.png",
+      "readme": "providers-quota-extension/README.md",
+      "installCount": 17
+    },
+    {
+      "id": "questions",
+      "name": "Questions",
+      "description": "Ask multiple-choice questions and extract free-form questionnaires from messages",
+      "version": "1.3.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "questions",
+      "hasDependencies": false,
+      "capabilities": [
+        "commands",
+        "tools",
+        "ui-elements"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/questions/icon.png",
+      "readme": "questions/README.md",
+      "installCount": 102
+    },
+    {
+      "id": "reasoning-selector",
+      "name": "Reasoning Selector",
+      "description": "Adds a reasoning effort selector dropdown next to the model selector in agent mode",
+      "version": "1.2.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "reasoning-selector",
+      "hasDependencies": false,
+      "capabilities": [
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/reasoning-selector/icon.png",
+      "readme": "reasoning-selector/README.md",
+      "installCount": 305
+    },
+    {
+      "id": "redact-secrets",
+      "name": "Redact Secrets",
+      "description": "Redacts secrets from file read results using regex patterns and .env* file values",
+      "version": "2.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "redact-secrets",
+      "hasDependencies": true,
+      "capabilities": [
+        "security"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/redact-secrets/icon.png",
+      "readme": "redact-secrets/README.md",
+      "installCount": 55
+    },
+    {
+      "id": "rtk",
+      "name": "RTK Auto-Rewrite",
+      "description": "Transparently rewrites shell commands to RTK equivalents, reducing LLM token consumption by 60-90%",
+      "version": "1.0.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "rtk",
+      "hasDependencies": false,
+      "capabilities": [
+        "optimization",
+        "commands"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/rtk/icon.png",
+      "supportedOS": [
+        "linux",
+        "macos"
+      ],
+      "readme": "rtk/README.md",
+      "installCount": 73
+    },
+    {
+      "id": "run-review",
+      "name": "Run review",
+      "description": "Start an independent review or a project verification action in a fresh child task",
+      "version": "1.1.0",
+      "author": "AiderDesk",
+      "type": "folder",
+      "folder": "run-review",
+      "hasDependencies": true,
+      "capabilities": [
+        "workflows",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/run-review/icon.png",
+      "readme": "run-review/README.md",
+      "installCount": 8
+    },
+    {
+      "id": "sandbox",
+      "name": "Sandbox",
+      "description": "OS-level sandboxing for bash commands using @anthropic-ai/sandbox-runtime (sandbox-exec on macOS, bubblewrap on Linux)",
+      "version": "1.0.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "sandbox",
+      "hasDependencies": true,
+      "capabilities": [
+        "security"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/sandbox/icon.png",
+      "supportedOS": [
+        "linux",
+        "macos"
+      ],
+      "readme": "sandbox/README.md",
+      "installCount": 31
+    },
+    {
+      "id": "scratches",
+      "name": "Scratches",
+      "description": "JetBrains-style scratch files: create with a shortcut, open and delete from the workspace sidebar. Stored per project in .aider-desk/scratches/",
+      "version": "1.0.0",
+      "author": "AiderDesk",
+      "type": "folder",
+      "folder": "scratches",
+      "hasDependencies": true,
+      "capabilities": [
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/scratches/icon.png",
+      "readme": "scratches/README.md",
+      "installCount": 6
+    },
+    {
+      "id": "searxng-search",
+      "name": "SearXNG Search",
+      "description": "Web search tool using SearXNG with auto-starting Docker container support",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "searxng-search",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "search"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/searxng-search/icon.png",
+      "readme": "searxng-search/README.md",
+      "installCount": 74
+    },
+    {
+      "id": "seek",
+      "name": "seek",
+      "description": "Fast ranked code search using seek (zoekt) — replaces the internal grep tool",
+      "version": "1.2.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "seek",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "search"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/seek/icon.png",
+      "supportedOS": [
+        "linux",
+        "macos"
+      ],
+      "readme": "seek/README.md",
+      "installCount": 37
+    },
+    {
+      "id": "skill-gallery",
+      "name": "Skill Gallery",
+      "description": "Browse and install skills from popular skill repositories, including reverse engineering and security workflows",
+      "version": "1.6.1",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "skill-gallery",
+      "hasDependencies": true,
+      "capabilities": [
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/skill-gallery/icon.png",
+      "readme": "skill-gallery/README.md",
+      "installCount": 314
+    },
+    {
+      "id": "sound-notification",
+      "name": "Sound Notification",
+      "description": "Plays sound notifications using og-packs or custom audio files",
+      "version": "2.3.0",
+      "type": "folder",
+      "folder": "sound-notification",
+      "hasDependencies": false,
+      "capabilities": [
+        "notifications"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/sound-notification/icon.png",
+      "readme": "sound-notification/README.md",
+      "installCount": 65
+    },
+    {
+      "id": "sudo",
+      "name": "Sudo",
+      "description": "Password dialog and optional session remembering for sudo in Power bash (Linux)",
+      "version": "1.2.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "sudo",
+      "hasDependencies": true,
+      "capabilities": [
+        "commands",
+        "security"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/sudo/icon.png",
+      "supportedOS": [
+        "linux"
+      ],
+      "readme": "sudo/README.md",
+      "installCount": 15
+    },
+    {
+      "id": "task-scheduler",
+      "name": "Task Scheduler",
+      "description": "Schedule tasks to run automatically on a cron or periodic basis",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "task-scheduler",
+      "hasDependencies": true,
+      "capabilities": [
+        "ui",
+        "commands",
+        "events"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/task-scheduler/icon.png",
+      "readme": "task-scheduler/README.md",
+      "installCount": 70
+    },
+    {
+      "id": "tps-counter",
+      "name": "TPS Counter",
+      "description": "Displays real-time and completed-response tokens per second",
+      "version": "1.2.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "tps-counter",
+      "hasDependencies": false,
+      "capabilities": [
+        "metrics"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tps-counter/icon.png",
+      "readme": "tps-counter/README.md",
+      "installCount": 257
+    },
+    {
+      "id": "tree-sitter-repo-map",
+      "name": "Tree-Sitter Repo Map",
+      "description": "Provides enhanced repository map using tree-sitter parsing with PageRank-based symbol ranking",
+      "version": "1.2.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "tree-sitter-repo-map",
+      "hasDependencies": true,
+      "capabilities": [
+        "context",
+        "commands",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/tree-sitter-repo-map/icon.png",
+      "readme": "tree-sitter-repo-map/README.md",
+      "installCount": 153
+    },
+    {
+      "id": "ui-placement-demo",
+      "name": "UI Placement Demo",
+      "description": "Demonstrates all available UI component placement locations in AiderDesk for extension development",
+      "version": "1.5.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "ui-placement-demo",
+      "hasDependencies": false,
+      "capabilities": [
+        "ui",
+        "example"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ui-placement-demo/icon.png",
+      "readme": "ui-placement-demo/README.md",
+      "installCount": 40
+    },
+    {
+      "id": "ultrathink",
+      "name": "Ultrathink",
+      "description": "Automatically increases reasoning effort when prompts contain thinking-related trigger phrases",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "ultrathink",
+      "hasDependencies": false,
+      "capabilities": [
+        "optimization"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/ultrathink/icon.png",
+      "readme": "ultrathink/README.md",
+      "installCount": 97
+    },
+    {
+      "id": "verifier",
+      "name": "Verifier",
+      "description": "Adds \"Proceed & Verify\" button to start implementation with automatic review against the plan. Configurable max retries.",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "verifier",
+      "hasDependencies": false,
+      "capabilities": [
+        "workflows",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/verifier/icon.png",
+      "readme": "verifier/README.md",
+      "installCount": 121
+    },
+    {
+      "id": "wakatime",
+      "name": "WakaTime",
+      "description": "Tracks coding activity by sending heartbeats to WakaTime",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "wakatime",
+      "hasDependencies": false,
+      "capabilities": [
+        "tracking"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wakatime/icon.png",
+      "readme": "wakatime/README.md",
+      "installCount": 24
+    },
+    {
+      "id": "wigolo",
+      "name": "wigolo",
+      "description": "Local-first web search, fetch, crawl & research tools powered by wigolo. No API keys required for core functionality.",
+      "version": "1.1.0",
+      "author": "wladimiiir",
+      "type": "folder",
+      "folder": "wigolo",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "search"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/wigolo/icon.png",
+      "readme": "wigolo/README.md",
+      "installCount": 118
     }
   ]
 }

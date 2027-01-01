@@ -16,7 +16,14 @@ import {
   TaskStateDefinition,
 } from '@common/types';
 import { TOOL_GROUP_NAME_SEPARATOR } from '@common/tools';
-import { EXTENSION_ORIGIN, getExtensionRepositories, ProviderDefinition, Tool, UIComponentDefinition } from '@common/extensions';
+import {
+  AIDER_DESK_COMMUNITY_EXTENSIONS_REPO_URLS,
+  AIDER_DESK_EXTENSIONS_REPO_URL,
+  EXTENSION_ORIGIN,
+  ProviderDefinition,
+  Tool,
+  UIComponentDefinition,
+} from '@common/extensions';
 import { BUILT_IN_TASK_STATE_DEFINITIONS, compareTaskStates, isValidTaskStateDefinition } from '@common/task-states';
 import { DEFAULT_AGENT_PROFILE } from '@common/agent';
 
@@ -27,6 +34,7 @@ import { ExtensionContextImpl } from './extension-context';
 import { DisposableStore } from './disposable-store';
 import { ExtensionFetcher } from './extension-fetcher';
 import { ExtensionLibraryLoader } from './extension-library-loader';
+import { isSafeRelativePath } from './extension-manifest';
 
 import type {
   AfterCommitEvent,
@@ -44,6 +52,7 @@ import type {
   Extension,
   ExtensionContext,
   ExtensionToolOrigin,
+  ExecutionEngineDefinition,
   FilesAddedEvent,
   FilesDroppedEvent,
   HandleApprovalEvent,
@@ -307,8 +316,6 @@ export class ExtensionManager {
   async settingsChanged(oldSettings: SettingsData, newSettings: SettingsData): Promise<void> {
     const oldDisabled = oldSettings.extensions?.disabled || [];
     const newDisabled = newSettings.extensions?.disabled || [];
-    const oldRepositories = getExtensionRepositories(oldSettings);
-    const newRepositories = getExtensionRepositories(newSettings);
 
     // Check for disabled extensions changes
     const disabledChanged = JSON.stringify([...oldDisabled].sort()) !== JSON.stringify([...newDisabled].sort());
@@ -374,14 +381,6 @@ export class ExtensionManager {
       }
     }
 
-    // Check for repository changes
-    const repositoriesChanged = JSON.stringify([...oldRepositories].sort()) !== JSON.stringify([...newRepositories].sort());
-
-    if (repositoriesChanged) {
-      logger.debug('[Extensions] Repository list changed, refreshing extension cache');
-      void this.fetcher.getAvailableExtensions(newRepositories, true);
-    }
-
     // Re-create watchers if fileWatchMode changed
     if (oldSettings.fileWatchMode !== newSettings.fileWatchMode) {
       void this.restartWatchers();
@@ -433,19 +432,17 @@ export class ExtensionManager {
    * This warms the fetcher cache so Settings page loads instantly.
    */
   private async preloadAvailableExtensions(): Promise<void> {
-    const settings = this.store.getSettings();
-    const repositories = getExtensionRepositories(settings);
+    const repositories = [AIDER_DESK_EXTENSIONS_REPO_URL, ...AIDER_DESK_COMMUNITY_EXTENSIONS_REPO_URLS];
 
-    logger.debug('[Extensions] Preloading available extensions from repositories...');
+    logger.debug('[Extensions] Preloading official and community extension manifests...');
 
     try {
-      const extensions = await this.fetcher.getAvailableExtensions(repositories);
+      const extensions = await this.fetcher.preloadManifests(repositories);
       logger.info(
         `[Extensions] Preloaded ${extensions.length} available extension(s) from ${repositories.length} repositor${repositories.length === 1 ? 'y' : 'ies'}`,
       );
     } catch (error) {
-      logger.error('[Extensions] Failed to preload available extensions:', error);
-      throw error;
+      logger.warn('[Extensions] Failed to preload extension manifests:', error);
     }
   }
 
@@ -1453,6 +1450,30 @@ export class ExtensionManager {
     return agents.find((a) => a.agent.id === agentId);
   }
 
+  getExecutionMode(project: Project, mode: string): RegisteredMode | undefined {
+    if (mode === 'agent' || mode === 'subagent' || mode === 'compact-conversation') {
+      return undefined;
+    }
+    const registered = this.getModes(project).find((entry) => entry.mode.name === mode);
+    return registered?.mode.executionEngine !== undefined ? registered : undefined;
+  }
+
+  resolveExecutionEngine(task: Task, extensionId: string | undefined, engineId: string): { engine: ExecutionEngineDefinition; extension: ExtensionContext } {
+    const owners = this.filterEnabledExtensions(this.registry.getExtensions(task.project.baseDir)).filter(
+      (entry) => entry.initialized && entry.id === extensionId,
+    );
+    if (owners.length !== 1 || !engineId) {
+      throw new Error(`Execution engine '${engineId}' has no unique enabled owner in this project.`);
+    }
+    const [owner] = owners;
+    const extension = this.createContext(owner.id, owner.metadata.name, task.project, task);
+    const engines = owner.instance.getExecutionEngines?.(extension)?.filter((engine) => engine.id === engineId);
+    if (engines?.length !== 1 || typeof engines[0].execute !== 'function') {
+      throw new Error(`Execution engine '${engineId}' is missing or invalid in '${owner.metadata.name}'.`);
+    }
+    return { engine: engines[0], extension };
+  }
+
   getModes(project?: Project): RegisteredMode[] {
     const collectedModes: RegisteredMode[] = [];
     const allExtensions = this.registry.getExtensions(project?.baseDir);
@@ -2068,6 +2089,33 @@ export class ExtensionManager {
     return this.fetcher.getAvailableExtensions(repositories, forceRefresh);
   }
 
+  private resolveSafePath(baseDir: string, relativePath: string, label: string): string {
+    if (!isSafeRelativePath(relativePath)) {
+      throw new Error(`Invalid extension ${label} path: ${relativePath}`);
+    }
+    const resolvedBase = path.resolve(baseDir);
+    const resolvedTarget = path.resolve(resolvedBase, relativePath);
+    const rel = path.relative(resolvedBase, resolvedTarget);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+      throw new Error(`Invalid extension ${label} path: ${relativePath}`);
+    }
+    return resolvedTarget;
+  }
+
+  async getExtensionReadme(extensionId: string, repositoryUrl: string, version?: string, readmePath?: string): Promise<string | null> {
+    if (readmePath !== undefined && !isSafeRelativePath(readmePath)) {
+      return null;
+    }
+
+    const remoteReadme = await this.fetcher.getExtensionReadme(extensionId, repositoryUrl, version, readmePath);
+    if (remoteReadme) {
+      return remoteReadme;
+    }
+
+    const installed = this.registry.getExtensions().find((ext) => ext.id === extensionId && ext.readmeContent?.trim());
+    return installed?.readmeContent ?? null;
+  }
+
   /**
    * Install an extension from a repository
    * @param extensionId - Extension identifier
@@ -2097,6 +2145,9 @@ export class ExtensionManager {
       }
 
       if (extension.type === 'single' && extension.file) {
+        if (!isSafeRelativePath(extension.file)) {
+          throw new Error(`Invalid extension file path: ${extension.file}`);
+        }
         const url = `${githubRawBase}/${extension.file}`;
         const response = await fetch(url);
 
@@ -2105,7 +2156,8 @@ export class ExtensionManager {
         }
 
         const code = await response.text();
-        const targetPath = path.join(targetDir, extension.file);
+        const targetPath = this.resolveSafePath(targetDir, extension.file, 'file');
+        await fs.mkdir(path.dirname(targetPath), { recursive: true });
         await fs.writeFile(targetPath, code, 'utf-8');
 
         logger.debug(`[Extensions] Installed single-file extension: ${extension.file}`);
@@ -2113,17 +2165,15 @@ export class ExtensionManager {
         const repoDir = await this.fetcher.ensureRepoCloned(repositoryUrl);
 
         const extensionsPath = this.fetcher.getExtensionsPath(repositoryUrl, repoDir);
-        const targetPath = path.join(targetDir, extension.folder);
+        const targetPath = this.resolveSafePath(targetDir, extension.folder, 'folder');
 
-        // For repo-root extensions (entire repo is the extension), use extensionsPath directly
-        // For subdirectory extensions, join with the folder name
-        let sourcePath = path.join(extensionsPath, extension.folder);
+        let sourcePath = this.resolveSafePath(extensionsPath, extension.folder, 'folder');
         if (!(await this.fileExists(sourcePath))) {
-          sourcePath = extensionsPath;
-        }
-
-        if (!(await this.fileExists(sourcePath))) {
-          throw new Error(`Extension folder not found in repository: ${extension.folder}`);
+          if (this.fetcher.isRepoRootExtension(repositoryUrl, extension.id)) {
+            sourcePath = extensionsPath;
+          } else {
+            throw new Error(`Extension folder not found in repository: ${extension.folder}`);
+          }
         }
 
         // Use temp dir for npm install to avoid triggering the watcher with
@@ -2314,6 +2364,9 @@ export class ExtensionManager {
       let entryPath: string;
 
       if (extension.type === 'single' && extension.file) {
+        if (!isSafeRelativePath(extension.file)) {
+          throw new Error(`Invalid extension file path: ${extension.file}`);
+        }
         const url = `${githubRawBase}/${extension.file}`;
         const response = await fetch(url);
 
@@ -2322,7 +2375,8 @@ export class ExtensionManager {
         }
 
         const code = await response.text();
-        entryPath = path.join(targetDir, extension.file);
+        entryPath = this.resolveSafePath(targetDir, extension.file, 'file');
+        await fs.mkdir(path.dirname(entryPath), { recursive: true });
         await fs.writeFile(entryPath, code, 'utf-8');
 
         logger.debug(`[Extensions] Updated single-file extension: ${extension.file}`);
@@ -2330,16 +2384,15 @@ export class ExtensionManager {
         const repoDir = await this.fetcher.ensureRepoCloned(repositoryUrl);
 
         const extensionsPath = this.fetcher.getExtensionsPath(repositoryUrl, repoDir);
-        const targetPath = path.join(targetDir, extension.folder);
+        const targetPath = this.resolveSafePath(targetDir, extension.folder, 'folder');
 
-        // For repo-root extensions (entire repo is the extension), use extensionsPath directly
-        let sourcePath = path.join(extensionsPath, extension.folder);
+        let sourcePath = this.resolveSafePath(extensionsPath, extension.folder, 'folder');
         if (!(await this.fileExists(sourcePath))) {
-          sourcePath = extensionsPath;
-        }
-
-        if (!(await this.fileExists(sourcePath))) {
-          throw new Error(`Extension folder not found in repository: ${extension.folder}`);
+          if (this.fetcher.isRepoRootExtension(repositoryUrl, extension.id)) {
+            sourcePath = extensionsPath;
+          } else {
+            throw new Error(`Extension folder not found in repository: ${extension.folder}`);
+          }
         }
 
         // Use temp dir for npm install to avoid triggering the watcher

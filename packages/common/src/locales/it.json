@@ -494,7 +494,11 @@
     "useWebSearch": "Usa ricerca web",
     "useWebSearchTooltip": "Quando abilitato, il modello utilizzerà lo strumento di ricerca web di OpenAI per accedere a informazioni aggiornate da Internet.",
     "storeResponses": "Archivia le risposte",
-    "storeResponsesTooltip": "Quando abilitato, OpenAI memorizza le risposte lato server e le conversazioni le richiamano tramite ID alla ripresa. Disabilita questa opzione se la tua organizzazione OpenAI utilizza Zero Data Retention (ZDR): gli elementi archiviati non vengono persistiti per le organizzazioni ZDR e la ripresa dei compiti fallirebbe con 'Elemento con id non trovato'. Quando disabilitato, le richieste vengono eseguite in modalità stateless e il ragionamento viene riproposto tramite contenuti crittografati."
+    "storeResponsesTooltip": "Quando abilitato, OpenAI memorizza le risposte lato server e le conversazioni le richiamano tramite ID alla ripresa. Disabilita questa opzione se la tua organizzazione OpenAI utilizza Zero Data Retention (ZDR): gli elementi archiviati non vengono persistiti per le organizzazioni ZDR e la ripresa dei compiti fallirebbe con 'Elemento con id non trovato'. Quando disabilitato, le richieste vengono eseguite in modalità stateless e il ragionamento viene riproposto tramite contenuti crittografati.",
+    "apiType": "Tipo di API",
+    "apiTypeTooltip": "Seleziona quale endpoint API viene utilizzato per le richieste: Chat Completions o la Responses API.",
+    "apiTypeChatCompletions": "Chat Completions",
+    "apiTypeResponses": "Responses API"
   },
   "ollama": {
     "baseUrl": "URL di base",
@@ -514,6 +518,8 @@
     "apiKey": "Chiave API",
     "customBaseUrl": "URL base personalizzato",
     "thinkingBudget": "Budget di ragionamento (token)",
+    "thinkingBudgetDefault": "Predefinito del modello",
+    "thinkingBudgetTooltip": "Numero massimo di token per il ragionamento. Imposta a 0 per usare il comportamento predefinito del modello.",
     "includeThoughts": "Includi pensieri",
     "includeThoughtsTooltip": "Se abilitato, il processo di pensiero interno del modello verrà incluso nella conversazione.",
     "useSearchGrounding": "Usa ancoraggio alla ricerca",
@@ -723,16 +729,40 @@
         "emptyHint": "Esplora la scheda Disponibili per scoprire e installare estensioni"
       },
       "available": {
-        "empty": "Tutte le estensioni disponibili sono già installate",
+        "empty": "Il catalogo delle estensioni è vuoto.",
         "extensionsCount": "estensioni",
         "installedCount": "installate",
-        "installedExtensions": "estensioni installate"
+        "installedExtensions": "estensioni installate",
+        "allInstalled": "Tutte le estensioni disponibili sono già installate"
       },
       "search": {
-        "placeholder": "Cerca estensioni..."
+        "placeholder": "Cerca estensioni...",
+        "noMatches": "Nessuna estensione corrisponde alla ricerca o ai filtri.",
+        "clear": "Cancella filtri"
+      },
+      "create": {
+        "action": "Crea con IA",
+        "invitation": "Non trovi quello che cerchi?",
+        "request": "Cosa deve fare l’estensione?",
+        "scope": "Ambito dell’estensione",
+        "project": "Progetto — solo nel progetto selezionato",
+        "global": "Globale — in tutti i progetti",
+        "host": "Progetto in cui eseguire l’attività",
+        "hint": "Avvia una nuova attività IA in questo progetto. L’estensione creata viene caricata automaticamente; dal marketplace non viene installato nulla.",
+        "start": "Avvia attività",
+        "noProject": "Apri un progetto e torna a Impostazioni → Estensioni. Anche le estensioni globali richiedono un progetto per eseguire l’attività.",
+        "taskName": "Crea un’estensione",
+        "projectPrompt": "Crea un’estensione di AiderDesk solo per questo progetto ({{host}}).",
+        "globalPrompt": "Crea un’estensione globale di AiderDesk per tutti i progetti. {{host}} ospita solo l’attività.",
+        "requestPrefix": "Richiesta di estensione:",
+        "skillError": "Impossibile attivare la competenza integrata create-extension. Verifica che non sia disabilitata e che non ci siano altre competenze con lo stesso nome.",
+        "startError": "Impossibile avviare l’attività. Verifica che il progetto sia ancora disponibile e riprova.",
+        "pendingSettings": "Attività avviata. Salva o annulla le modifiche alle impostazioni per visualizzarla."
       },
       "filters": "Filtri",
       "noReadme": "Nessun README disponibile per questa estensione.",
+      "loadingReadme": "Caricamento README...",
+      "readmeLoadError": "Impossibile caricare il README.",
       "source": {
         "allSources": "Tutte le origini",
         "official": "Ufficiale",
@@ -1267,8 +1297,6 @@
       "style": "Stile dei messaggi",
       "styleFull": "Completo",
       "styleClean": "Pulito",
-      "fullMessageRendering": "Utilizza il rendering completo dei messaggi (Legacy)",
-      "fullMessageRenderingTooltip": "Renderizza tutti i messaggi nel DOM senza virtualizzazione. Potrebbe impattare le prestazioni con cronologie di conversazione lunghe.",
       "messageMap": "Mostra mappa dei messaggi"
     },
     "memory": {
@@ -2263,6 +2291,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Fissate",
+      "create": "Nuovo gruppo di attività",
+      "edit": "Modifica gruppo di attività",
+      "createNew": "Crea nuovo gruppo",
+      "createTask": "Crea attività in {{name}}",
+      "move": "Sposta nel gruppo",
+      "up": "Sposta su",
+      "down": "Sposta giù",
+      "delete": "Elimina gruppo",
+      "actions": "Azioni per {{name}}"
+    },
     "title": "Compiti",
     "noTasks": "Nessun compito disponibile",
     "deleteTask": "Elimina compito",
@@ -2390,6 +2430,8 @@
     "mergeIntoBranch": "Unisci nel ramo...",
     "squashIntoBranch": "Schiaccia e unisci nel ramo...",
     "applyUncommittedChanges": "Applica modifiche non impegnate",
+    "mergeAndSwitchToLocal": "Unisci e passa a locale",
+    "revertLastMerge": "Annulla l'ultimo merge",
     "mergeIntoBranchTooltip": "Unisce tutti i commit e le modifiche non impegnate da questo worktree in un ramo di destinazione (crea un commit di unione).",
     "squashIntoBranchTooltip": "Combina tutti i commit del worktree e le modifiche non impegnate in un singolo nuovo commit su un ramo di destinazione.",
     "applyUncommittedChangesTooltip": "Applica solo le modifiche non impegnate da questo worktree al ramo attualmente selezionato nella directory del progetto, senza unire alcun commit.",

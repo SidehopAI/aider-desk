@@ -12,13 +12,17 @@ const quote = (value: string): string => `'${value.replaceAll("'", "'\\''")}'`;
 export default class SudoExtension implements Extension {
   static metadata = {
     name: 'Sudo',
-    version: '1.1.0',
+    version: '1.2.0',
     description: 'Password dialog and optional session remembering for sudo in Power bash (Linux)',
     author: 'wladimiiir',
     iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/sudo/icon.png',
     capabilities: ['commands', 'security'],
     supportedOS: [OS.Linux],
   };
+
+  private static passwordPromptFailurePattern = /a password is required|no password was provided|a terminal is required to read the password/;
+  private static sudoValueOptions = new Set(['a', 'C', 'D', 'g', 'h', 'p', 'r', 't', 'T', 'u']);
+  private static sudoLongValueOptions = new Set(['auth-type', 'close-from', 'chdir', 'group', 'host', 'prompt', 'role', 'type', 'user']);
 
   private passwords = new Map<string, string>();
   private executions = new Set<AbortController>();
@@ -43,16 +47,59 @@ export default class SudoExtension implements Extension {
     ];
   }
 
-  async onToolFinished(event: ToolFinishedEvent, context: ExtensionContext): Promise<void> {
+  async onToolFinished(event: ToolFinishedEvent, context: ExtensionContext): Promise<void | Partial<ToolFinishedEvent>> {
     if (event.toolName !== 'power---bash' || !event.output || typeof event.output !== 'object') return;
-    const output = event.output as { exitCode?: unknown };
+    const output = event.output as { exitCode?: unknown; stderr?: unknown };
     if (typeof output.exitCode !== 'number' || output.exitCode === 0) return;
     const command = event.input?.command;
     if (typeof command !== 'string' || !/\bsudo\b/.test(command)) return;
-    const prefix = `${context.getProjectDir()}\0`;
-    for (const key of this.passwords.keys()) {
-      if (key.startsWith(prefix)) this.passwords.delete(key);
+    const stderr = typeof output.stderr === 'string' ? output.stderr : '';
+    if (!SudoExtension.passwordPromptFailurePattern.test(stderr)) {
+      const prefix = `${context.getProjectDir()}\0`;
+      for (const key of this.passwords.keys()) {
+        if (key.startsWith(prefix)) this.passwords.delete(key);
+      }
+      return undefined;
     }
+    // A non-interactive probe failure only means sudo has no cached timestamp; remembered credentials may still be valid.
+    if (SudoExtension.usesNonInteractiveSudo(command)) {
+      return {
+        output: {
+          ...output,
+          stderr: `${stderr}
+NOTE (Sudo extension): sudo failed because it ran non-interactively and needs a password. The Sudo extension will show a password dialog when sudo actually attempts to authenticate. Re-run the command without the -n flag (e.g. sudo <command> instead of sudo -n <command>); the dialog appears automatically and the password can optionally be remembered for the session.`,
+        },
+      };
+    }
+    // The password dialog was shown but declined; that is not a credential rejection, so keep remembered passwords.
+    return undefined;
+  }
+
+  private static usesNonInteractiveSudo(command: string): boolean {
+    for (const sudo of command.matchAll(/(?:^|[\s;&|(])sudo(?=\s|$)/g)) {
+      const tokens = command.slice(sudo.index + sudo[0].length).match(/\S+/g) ?? [];
+      for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i];
+        if (!token.startsWith('-') || token === '-' || token === '--') break;
+        if (token.startsWith('--')) {
+          const [name] = token.slice(2).split('=');
+          if (name === 'non-interactive') return true;
+          if (!token.includes('=') && SudoExtension.sudoLongValueOptions.has(name)) i++;
+          continue;
+        }
+        let consumed = false;
+        for (const letter of token.slice(1)) {
+          if (letter === 'n') return true;
+          if (SudoExtension.sudoValueOptions.has(letter)) {
+            i++;
+            consumed = true;
+            break;
+          }
+        }
+        if (consumed) continue;
+      }
+    }
+    return false;
   }
 
   async onBashExecution(event: BashExecutionEvent, context: ExtensionContext): Promise<Partial<BashExecutionEvent> | void> {

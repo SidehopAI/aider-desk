@@ -136,12 +136,18 @@ export interface OpenAiVoiceControlSettings extends VoiceControlSettings {
   language: string;
 }
 
+export enum OpenAiApiType {
+  ChatCompletions = 'chat-completions',
+  Responses = 'responses',
+}
+
 export interface OpenAiProvider extends LlmProviderBase {
   name: 'openai';
   apiKey: string;
   reasoningEffort?: ReasoningEffort;
   useWebSearch: boolean;
   store?: boolean;
+  apiType?: OpenAiApiType;
   voice?: Partial<OpenAiVoiceControlSettings>;
 }
 export const isOpenAiProvider = (provider: LlmProviderBase): provider is OpenAiProvider => provider.name === 'openai';
@@ -270,6 +276,7 @@ export interface OpenAiCompatibleProvider extends LlmProviderBase {
   extraBody?: Record<string, unknown>;
   sslVerify?: boolean;
   caCertPath?: string;
+  apiType?: OpenAiApiType;
 }
 export const isOpenAiCompatibleProvider = (provider: LlmProviderBase): provider is OpenAiCompatibleProvider => provider.name === 'openai-compatible';
 
@@ -759,6 +766,7 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'openai',
         apiKey: '',
         useWebSearch: false,
+        apiType: OpenAiApiType.Responses,
         voice: {
           idleTimeoutMs: 5000,
           systemInstructions: DEFAULT_VOICE_SYSTEM_INSTRUCTIONS,
@@ -793,7 +801,7 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'gemini',
         apiKey: '',
         useSearchGrounding: false,
-        includeThoughts: false,
+        includeThoughts: true,
         thinkingBudget: 0,
         customBaseUrl: '',
         voice: {
@@ -810,7 +818,7 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         project: '',
         location: '',
         googleCloudCredentialsJson: '',
-        includeThoughts: false,
+        includeThoughts: true,
         thinkingBudget: 0,
       } satisfies VertexAiProvider;
       break;
@@ -875,6 +883,7 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         baseUrl: '',
         reasoningEffort: ReasoningEffort.None,
         trackTokenUsage: true,
+        apiType: OpenAiApiType.ChatCompletions,
       } satisfies OpenAiCompatibleProvider;
       break;
     case 'litellm':

@@ -13,6 +13,7 @@ import {
   ContextToolMessage,
   ContextUserMessage,
   DefaultTaskState,
+  DEFAULT_AUTONOMY_MODE,
   Mode,
   ModelCallSettings,
   PromptContext,
@@ -87,7 +88,14 @@ import {
   smartCompactToTokenTarget,
 } from './compaction';
 
-import type { ContextGenerationOptions, ContextGenerationResult, ExtensionToolOrigin, ToolsetToolEntry } from '@common/extensions';
+import type {
+  ExecutionRequest,
+  ExecutionContext,
+  ContextGenerationOptions,
+  ContextGenerationResult,
+  ExtensionToolOrigin,
+  ToolsetToolEntry,
+} from '@common/extensions';
 import type { TextPart } from '@ai-sdk/provider-utils';
 import type { z } from 'zod';
 import type { LanguageModelV4 } from '@ai-sdk/provider';
@@ -105,7 +113,7 @@ import { ResponseMessage } from '@/messages';
 import { createSubagentsToolset } from '@/agent/tools/subagents';
 import { AgentProfileManager } from '@/agent/agent-profile-manager';
 import { McpConfigManager } from '@/agent/mcp-config-manager';
-import { ExtensionManager } from '@/extensions/extension-manager';
+import { ExtensionManager, type RegisteredMode } from '@/extensions/extension-manager';
 
 const MAX_RETRIES = 3;
 const SMART_COMPACTION_TARGET_RATIO = 0.9;
@@ -731,7 +739,7 @@ export class Agent {
 
   async runAgent(
     task: Task,
-    profile: AgentProfile,
+    initialProfile: AgentProfile | null,
     prompt: string | null,
     mode: Mode = 'agent',
     promptContext?: PromptContext,
@@ -746,21 +754,22 @@ export class Agent {
     let contextMessages = initialContextMessages ?? (await task.getContextMessages());
     let contextFiles = initialContextFiles ?? (await task.getContextFiles());
 
-    if (!systemPrompt) {
-      systemPrompt = await this.promptsManager.getSystemPrompt(this.store.getSettings(), task, profile);
+    if (!systemPrompt && initialProfile) {
+      systemPrompt = await this.promptsManager.getSystemPrompt(this.store.getSettings(), task, initialProfile);
     }
 
     const settings = this.store.getSettings();
     const providers = this.modelManager.getProviders();
 
-    let initiallyResolvedProvider = providers.find((p) => p.id === profile.provider);
-    let modelName = profile.model;
+    const executionMode = this.extensionManager.getExecutionMode(task.project, mode);
+    let initiallyResolvedProvider = providers.find((p) => p.id === initialProfile?.provider);
+    let modelName = initialProfile?.model ?? '';
     let modelCallSettings: ModelCallSettings = {
       maxRetries: MAX_RETRIES,
       abortSignal,
     };
 
-    if (initiallyResolvedProvider) {
+    if (initialProfile && initiallyResolvedProvider) {
       // Register an abort controller for the duration of the onAgentStarted dispatch so that
       // agent runs driven by extensions (which return blocked: true) are visible via isRunning().
       // This way Task.isPromptRunning() reports busy while such a run is in progress and
@@ -778,7 +787,7 @@ export class Agent {
           {
             mode,
             prompt,
-            agentProfile: profile,
+            agentProfile: initialProfile,
             providerProfile: initiallyResolvedProvider,
             model: modelName,
             promptContext,
@@ -796,7 +805,7 @@ export class Agent {
           logger.debug('Agent execution blocked by extension');
           return [];
         }
-        profile = extensionResult.agentProfile;
+        initialProfile = extensionResult.agentProfile;
         initiallyResolvedProvider = extensionResult.providerProfile;
         modelName = extensionResult.model;
         prompt = extensionResult.prompt;
@@ -810,6 +819,9 @@ export class Agent {
           ...modelCallSettings,
           ...extensionResult.modelCallSettings,
         };
+        if (dispatchAbortController.signal.aborted) {
+          return [];
+        }
         // Reset the injected dispatch signal so the agent loop below creates its own abort
         // controller as usual, but keep a signal explicitly set by an extension.
         if (!abortSignal && modelCallSettings.abortSignal === dispatchAbortController.signal) {
@@ -820,6 +832,36 @@ export class Agent {
       }
     }
 
+    if (mode === 'compact-conversation' && initiallyResolvedProvider?.engineOnly) {
+      throw new Error('Select a model that supports direct model calls for context compaction.');
+    }
+    if (executionMode || (mode !== 'compact-conversation' && initiallyResolvedProvider?.executionEngine !== undefined)) {
+      return this.runExtensionEngine(
+        task,
+        executionMode,
+        {
+          mode,
+          prompt,
+          promptContext: promptContext ?? { id: uuidv4() },
+          contextMessages,
+          contextFiles,
+          images,
+          systemPrompt,
+          agentProfile: initialProfile ?? undefined,
+          providerProfile: initiallyResolvedProvider,
+          model: modelName || undefined,
+        },
+        includeInContext,
+        skillsToActivate,
+        modelCallSettings.abortSignal,
+      );
+    }
+
+    if (!initialProfile) {
+      throw new Error('No active Agent profile found');
+    }
+
+    let profile = initialProfile;
     const durability = task.durabilityManager;
     const executionId = promptContext?.id;
     const isDurable = !!executionId && !!durability && (includeInContext || profile.isSubagent) && mode !== 'compact-conversation';
@@ -839,15 +881,7 @@ export class Agent {
       }
     }
 
-    const userRequestMessage: ContextUserMessage | null = prompt
-      ? {
-          id: (includeInContext ? promptContext?.userMessageId : undefined) ?? promptContext?.id ?? uuidv4(),
-          role: 'user',
-          content: buildUserContent(prompt, images),
-          promptContext,
-          timestamp: Date.now(),
-        }
-      : null;
+    const userRequestMessage = this.createUserRequestMessage(prompt, promptContext, images, includeInContext);
 
     if (userRequestMessage) {
       logger.info('User request message created:', {
@@ -877,21 +911,9 @@ export class Agent {
       await task.addContextMessage(userRequestMessage);
     }
 
-    // Activate skills after the user message is persisted to context so the
-    // agent sees: [history -> user message -> skill activation] and doesn't
-    // re-activate them itself.
-    if (skillsToActivate && skillsToActivate.length > 0) {
-      try {
-        const skillMessages = await task.createSkillMessages(...skillsToActivate);
-        if (skillMessages) {
-          for (const message of skillMessages) {
-            await task.addContextMessage(message);
-            resultMessages.push(message);
-          }
-        }
-      } catch (error) {
-        logger.warn(`Failed to activate skills: ${error instanceof Error ? error.message : String(error)}`);
-      }
+    for (const message of await this.prepareSkillMessages(task, skillsToActivate)) {
+      await task.addContextMessage(message);
+      resultMessages.push(message);
     }
 
     if (!initiallyResolvedProvider) {
@@ -1822,6 +1844,138 @@ export class Agent {
     }
 
     return resultMessages;
+  }
+
+  private async prepareSkillMessages(task: Task, skills?: string[]): Promise<ContextMessage[]> {
+    if (!skills?.length) {
+      return [];
+    }
+    try {
+      return (await task.createSkillMessages(...skills)) ?? [];
+    } catch (error) {
+      logger.warn(`Failed to activate skills: ${error instanceof Error ? error.message : String(error)}`);
+      return [];
+    }
+  }
+
+  private createUserRequestMessage(
+    prompt: string | null,
+    promptContext: PromptContext | undefined,
+    images: string[] | undefined,
+    includeInContext: boolean,
+  ): ContextUserMessage | null {
+    return prompt
+      ? {
+          id: (includeInContext ? promptContext?.userMessageId : undefined) ?? promptContext?.id ?? uuidv4(),
+          role: 'user',
+          content: buildUserContent(prompt, images),
+          promptContext,
+          timestamp: Date.now(),
+        }
+      : null;
+  }
+
+  private async runExtensionEngine(
+    task: Task,
+    executionMode: RegisteredMode | undefined,
+    input: Omit<ExecutionRequest, 'id' | 'signal' | 'activatedSkills' | 'autonomyMode'>,
+    includeInContext: boolean,
+    skillsToActivate?: string[],
+    abortSignal?: AbortSignal,
+  ): Promise<ContextMessage[]> {
+    const { mode, prompt, promptContext, contextMessages, providerProfile: provider, agentProfile: profile, model } = input;
+    const controllerId = uuidv4();
+    const controller = new AbortController();
+    this.abortControllers.set(controllerId, controller);
+    const signal = abortSignal ? AbortSignal.any([controller.signal, abortSignal]) : controller.signal;
+    const resultMessages: ContextMessage[] = [];
+    const published = new Set(contextMessages.map((message) => message.id));
+    const publishMessage = async (message: ContextMessage) => {
+      if (published.has(message.id)) {
+        return;
+      }
+      published.add(message.id);
+      try {
+        if (includeInContext) {
+          await task.addContextMessage(message);
+        }
+        resultMessages.push(message);
+      } catch (error) {
+        published.delete(message.id);
+        throw error;
+      }
+    };
+    const finish = async (aborted: boolean) => {
+      if (aborted && !profile?.isSubagent && task.task.state === DefaultTaskState.InProgress) {
+        await task.updateTask({ state: DefaultTaskState.Interrupted });
+      }
+      const finished = await this.extensionManager.dispatchEvent('onAgentFinished', { mode, aborted, contextMessages, resultMessages }, task.project, task);
+      return finished.resultMessages;
+    };
+    try {
+      signal.throwIfAborted();
+      const userMessage = this.createUserRequestMessage(prompt, promptContext, input.images, includeInContext);
+      if (userMessage) {
+        await publishMessage(userMessage);
+      }
+      const engineId = executionMode?.mode.executionEngine ?? provider?.executionEngine;
+      const owner = executionMode?.extensionId ?? provider?.extensionId;
+      if (!engineId || (provider?.engineOnly && (provider.executionEngine !== engineId || provider.extensionId !== owner))) {
+        throw new Error(`Selected provider cannot execute mode '${mode}'.`);
+      }
+      const { engine, extension } = this.extensionManager.resolveExecutionEngine(task, owner, engineId);
+      const activatedSkills = await this.prepareSkillMessages(task, skillsToActivate);
+      for (const message of activatedSkills) {
+        await publishMessage(message);
+      }
+      let approval: Promise<ExecutionContext['requestApproval']> | undefined;
+      const requestApproval: ExecutionContext['requestApproval'] = async (...args) => {
+        if (!provider || !profile || !model || signal.aborted) {
+          return [false, 'No active tool approval policy.'];
+        }
+        if (!approval) {
+          const manager = new ApprovalManager(task, profile);
+          approval = this.getAvailableTools(task, mode, profile, provider, model, contextMessages, resultMessages, signal, promptContext, manager).then(
+            (tools) => manager.createProviderToolApprovalHandler(tools),
+          );
+        }
+        const handler = await approval;
+        signal.throwIfAborted();
+        return handler(...args);
+      };
+      signal.throwIfAborted();
+      const result = await engine.execute(
+        {
+          ...input,
+          id: promptContext.id,
+          signal,
+          activatedSkills,
+          autonomyMode: task.task.autonomyMode ?? DEFAULT_AUTONOMY_MODE,
+        },
+        { extension, task: extension.getTaskContext()!, publishMessage, requestApproval },
+      );
+      for (const message of result.messages) {
+        await publishMessage(message);
+      }
+      if (result.status === 'failed') {
+        throw new Error(result.error);
+      }
+      return await finish(signal.aborted || result.status === 'interrupted');
+    } catch (error) {
+      if (signal.aborted) {
+        return await finish(true);
+      }
+      if (profile?.isSubagent) {
+        throw error;
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      task.setLastRunError(message);
+      task.addLogMessage('error', message, false, promptContext);
+      await task.updateTask({ state: DefaultTaskState.Interrupted });
+      return resultMessages;
+    } finally {
+      this.abortControllers.delete(controllerId);
+    }
   }
 
   private async createAgentModel(

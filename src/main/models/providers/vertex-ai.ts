@@ -1,8 +1,5 @@
-import { v1beta1 } from '@google-cloud/aiplatform';
-import { GoogleAuth } from 'google-auth-library';
 import { Model, ModelInfo, ProviderProfile, Reasoning, SettingsData, UsageReportData } from '@common/types';
 import { isVertexAiProvider, LlmProvider, VertexAiProvider } from '@common/agent';
-import { createVertex } from '@ai-sdk/google-vertex';
 
 import type { LanguageModel, LanguageModelUsage } from 'ai';
 import type { SharedV4ProviderOptions } from '@ai-sdk/provider';
@@ -39,20 +36,12 @@ export const loadVertexAIModels = async (profile: ProviderProfile, settings: Set
   }
 
   try {
-    let auth: GoogleAuth;
-    if (googleCloudCredentialsJson) {
-      // Use provided credentials JSON
-      auth = new GoogleAuth({
-        credentials: JSON.parse(googleCloudCredentialsJson),
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-      });
-    } else {
-      // Use default credentials (e.g., gcloud, environment variables, or service account)
-      auth = new GoogleAuth({
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-      });
-    }
-
+    const { GoogleAuth } = await import('google-auth-library');
+    const auth = new GoogleAuth({
+      ...(googleCloudCredentialsJson && { credentials: JSON.parse(googleCloudCredentialsJson) }),
+      scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+    });
+    const { v1beta1 } = await import('@google-cloud/aiplatform');
     const clientOptions = {
       apiEndpoint: 'aiplatform.googleapis.com',
       auth,
@@ -70,7 +59,6 @@ export const loadVertexAIModels = async (profile: ProviderProfile, settings: Set
         return {
           id: modelId,
           providerId: profile.id,
-          temperature: 0.7, // Default temperature for Vertex AI models
         };
       })
       .filter((model) => model.id) as Model[];
@@ -119,7 +107,7 @@ export const getVertexAiAiderMapping = (provider: ProviderProfile, modelId: stri
 };
 
 // === LLM Creation Functions ===
-export const createVertexAiLlm = (profile: ProviderProfile, model: Model, settings: SettingsData, projectDir: string): LanguageModel => {
+export const createVertexAiLlm = async (profile: ProviderProfile, model: Model, settings: SettingsData, projectDir: string): Promise<LanguageModel> => {
   const provider = profile.provider as VertexAiProvider;
   let project = provider.project;
   let location = provider.location;
@@ -148,6 +136,7 @@ export const createVertexAiLlm = (profile: ProviderProfile, model: Model, settin
     location = 'global';
   }
 
+  const { createVertex } = await import('@ai-sdk/google-vertex');
   const vertexProvider = createVertex({
     project,
     location,
@@ -202,16 +191,17 @@ export const getVertexAiProviderOptions = (llmProvider: LlmProvider, model: Mode
     const providerOverrides = model.providerOverrides as Partial<VertexAiProvider> | undefined;
 
     // Use model-specific overrides, falling back to provider defaults
-    const includeThoughts = providerOverrides?.includeThoughts ?? llmProvider.includeThoughts;
+    const includeThoughts = providerOverrides?.includeThoughts ?? llmProvider.includeThoughts ?? true;
     const thinkingBudget = providerOverrides?.thinkingBudget ?? llmProvider.thinkingBudget;
 
     // When the top-level reasoning parameter is set (not undefined or 'provider-default'),
     // omit thinkingBudget from thinkingConfig so the AI SDK's portable reasoning takes effect.
-    // Keep includeThoughts if set so reasoning output is still returned.
+    // Keep includeThoughts if set (and reasoning is not 'none') so reasoning output is still returned.
     if (reasoning && reasoning !== 'provider-default') {
+      const shouldIncludeThoughts = includeThoughts && reasoning !== 'none';
       return {
         vertex: {
-          ...(includeThoughts && {
+          ...(shouldIncludeThoughts && {
             thinkingConfig: {
               includeThoughts: true,
             },
@@ -220,14 +210,17 @@ export const getVertexAiProviderOptions = (llmProvider: LlmProvider, model: Mode
       };
     }
 
+    const hasThinkingBudget = thinkingBudget !== undefined && thinkingBudget > 0;
+    if (!includeThoughts && !hasThinkingBudget) {
+      return undefined;
+    }
+
     return {
       vertex: {
-        ...((includeThoughts || thinkingBudget) && {
-          thinkingConfig: {
-            includeThoughts: includeThoughts && (thinkingBudget ?? 0) > 0,
-            thinkingBudget,
-          },
-        }),
+        thinkingConfig: {
+          ...(includeThoughts && { includeThoughts: true }),
+          ...(hasThinkingBudget && { thinkingBudget }),
+        },
       },
     };
   }

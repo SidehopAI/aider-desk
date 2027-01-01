@@ -97,12 +97,14 @@ export const DefaultTaskStateActions = ({
 
   const renderSection = (icon: ReactNode, text: string, actions: ReactNode) => {
     return (
-      <div className="px-4 p-2 max-w-full break-words text-xs border-t border-border-dark-light relative group bg-bg-primary-light-strong">
-        <div className="flex items-center gap-2">
+      <div className="px-4 p-2 max-w-full text-xs border-t border-border-dark-light relative group bg-bg-primary-light-strong">
+        <div className="flex flex-wrap items-center gap-2">
           {icon}
-          <div className="flex-1 text-text-secondary">{text}</div>
-          <ExtensionComponentWrapper placement="task-state-actions" direction="horizontal" />
-          {actions}
+          <div className="flex-1 min-w-32 text-text-secondary break-words">{text}</div>
+          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 ml-auto">
+            <ExtensionComponentWrapper placement="task-state-actions" direction="horizontal" />
+            {actions}
+          </div>
         </div>
       </div>
     );
@@ -113,7 +115,7 @@ export const DefaultTaskStateActions = ({
       <RiPlayLine className="h-4 w-4 flex-shrink-0 text-text-tertiary" />,
       t('messages.taskTodoDescription'),
       <>
-        <Button key="execute" variant="outline" color="primary" size="xs" onClick={onResumeTask}>
+        <Button key="execute" variant="outline" color="primary" size="xs" className="whitespace-nowrap" onClick={onResumeTask}>
           <IoPlayOutline className="mr-1 w-3 h-3" />
           {t('messages.execute')}
         </Button>
@@ -126,7 +128,7 @@ export const DefaultTaskStateActions = ({
       <RiAlertLine className="h-4 w-4 flex-shrink-0 text-warning" />,
       t('messages.taskInterrupted'),
       <>
-        <Button key="resume" variant="outline" color="primary" size="xs" onClick={onResumeTask}>
+        <Button key="resume" variant="outline" color="primary" size="xs" className="whitespace-nowrap" onClick={onResumeTask}>
           <IoPlayOutline className="mr-1 w-3 h-3" />
           {t('messages.resume')}
         </Button>
@@ -139,7 +141,7 @@ export const DefaultTaskStateActions = ({
       <RiAlertLine className="h-4 w-4 flex-shrink-0 text-warning" />,
       t('messages.taskDelegated'),
       <>
-        <Button key="resume" variant="outline" color="primary" size="xs" onClick={onResumeTask}>
+        <Button key="resume" variant="outline" color="primary" size="xs" className="whitespace-nowrap" onClick={onResumeTask}>
           <IoPlayOutline className="mr-1 w-3 h-3" />
           {t('messages.resume')}
         </Button>
@@ -152,7 +154,7 @@ export const DefaultTaskStateActions = ({
       <RiCheckLine className="h-4 w-4 flex-shrink-0 text-tertiary" />,
       t('messages.taskReadyForImplementation'),
       <>
-        <Button key="proceed" variant="outline" color="primary" size="xs" onClick={handleProceedClick}>
+        <Button key="proceed" variant="outline" color="primary" size="xs" className="whitespace-nowrap" onClick={handleProceedClick}>
           <IoPlayOutline className="mr-1 w-3 h-3" />
           {t('messages.proceed')}
         </Button>
@@ -168,12 +170,19 @@ export const DefaultTaskStateActions = ({
           t('messages.taskReadyForReview'),
           <>
             {updatedFiles.length > 0 && (
-              <Button key="reviewChanges" variant="contained" color="primary" size="xs" onClick={handleReviewChanges}>
+              <Button key="reviewChanges" variant="contained" color="primary" size="xs" className="whitespace-nowrap" onClick={handleReviewChanges}>
                 <MdOutlineDifference className="mr-1 w-3 h-3" />
                 {t('messages.reviewChanges')}
               </Button>
             )}
-            <Button key="markAsDone" variant="outline" color={updatedFiles.length > 0 ? 'tertiary' : 'primary'} size="xs" onClick={onMarkAsDone}>
+            <Button
+              key="markAsDone"
+              variant="outline"
+              color={updatedFiles.length > 0 ? 'tertiary' : 'primary'}
+              size="xs"
+              className="whitespace-nowrap"
+              onClick={onMarkAsDone}
+            >
               <RiCheckFill className="mr-1 w-3 h-3" />
               {t('messages.markAsDone')}
             </Button>
@@ -197,20 +206,27 @@ export const DefaultTaskStateActions = ({
   if (state === DefaultTaskState.Done) {
     const actions = isDeleting ? (
       <>
-        <Button key="cancel" variant="text" size="xs" onClick={handleCancelDelete}>
+        <Button key="cancel" variant="text" size="xs" className="whitespace-nowrap" onClick={handleCancelDelete}>
           {t('common.cancel')}
         </Button>
-        <Button key="confirm" variant="contained" color="danger" size="xs" onClick={handleConfirmDelete}>
+        <Button key="confirm" variant="contained" color="danger" size="xs" className="whitespace-nowrap" onClick={handleConfirmDelete}>
           {t('messages.confirmDelete')}
         </Button>
       </>
     ) : (
       <>
-        <Button key="archive" variant="outline" color="primary" size="xs" onClick={isArchived ? handleUnarchiveClick : handleArchiveClick}>
+        <Button
+          key="archive"
+          variant="outline"
+          color="primary"
+          size="xs"
+          className="whitespace-nowrap"
+          onClick={isArchived ? handleUnarchiveClick : handleArchiveClick}
+        >
           {isArchived ? <BiArchiveIn className="mr-1 w-3 h-3" /> : <BiArchive className="mr-1 w-3 h-3" />}
           {isArchived ? t('messages.unarchive') : t('messages.archive')}
         </Button>
-        <Button key="delete" variant="outline" color="danger" size="xs" onClick={handleDeleteClick}>
+        <Button key="delete" variant="outline" color="danger" size="xs" className="whitespace-nowrap" onClick={handleDeleteClick}>
           <MdDeleteForever className="mr-1 w-3 h-3" />
           {t('common.delete')}
         </Button>

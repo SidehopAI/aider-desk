@@ -176,6 +176,8 @@ const api: ApplicationAPI = {
   getExtensionToolsInfo: (projectDir?: string) => ipcRenderer.invoke('get-extension-tools-info', projectDir),
   getAvailableExtensions: (repositories: string[], forceRefresh?: boolean, fetchOnly?: boolean) =>
     ipcRenderer.invoke('get-available-extensions', repositories, forceRefresh, fetchOnly),
+  getExtensionReadme: (extensionId: string, repositoryUrl: string, version?: string, readmePath?: string) =>
+    ipcRenderer.invoke('get-extension-readme', extensionId, repositoryUrl, version, readmePath),
   installExtension: (extensionId: string, repositoryUrl: string, projectDir?: string) =>
     ipcRenderer.invoke('install-extension', extensionId, repositoryUrl, projectDir),
   uninstallExtension: (extensionId: string, projectDir?: string) => ipcRenderer.invoke('uninstall-extension', extensionId, projectDir),
@@ -769,6 +771,7 @@ const api: ApplicationAPI = {
   closeTerminal: (terminalId) => ipcRenderer.invoke('terminal-close', terminalId),
   getTerminalForTask: (taskId) => ipcRenderer.invoke('terminal-get-for-task', taskId),
   getAllTerminalsForTask: (taskId) => ipcRenderer.invoke('terminal-get-all-for-task', taskId),
+  getTerminalsForProject: (baseDir) => ipcRenderer.invoke('terminal-get-for-project', baseDir),
   getTerminalBuffer: (terminalId) => ipcRenderer.invoke('terminal-get-buffer', terminalId),
 
   // Worktree merge operations
